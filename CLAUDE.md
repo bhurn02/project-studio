@@ -32,7 +32,7 @@ Read the active project memory before modifying anything, then continue from the
 
 ## Mission & Definition of Done
 - Execute tasks aligned with `docs/memory/04-current-sprint.md`.
-- Done means: `python scripts/rules_scan.py --self` prints `rules scan: clean`, CI is green on Ubuntu, Windows and macOS after the push, and memory is updated.
+- Done means: `python scripts/rules_scan.py --self` prints `rules scan: clean`, CI is green on Ubuntu and Windows after the push, and memory is updated.
 
 ## Session Wrap-Up Protocol
 Before completing any task or making a git commit, execute in order:

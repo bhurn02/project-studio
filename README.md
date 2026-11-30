@@ -227,7 +227,7 @@ Windows PowerShell, from the clone (a directory junction needs no Administrator 
 New-Item -ItemType Junction -Path "$HOME\.claude\skills\project-studio" -Target "$PWD"
 ```
 
-Before you open a pull request, run the package self-check. CI runs the same check on Ubuntu, Windows and macOS:
+Before you open a pull request, run the package self-check. CI runs the same check on Ubuntu and Windows:
 
 ```bash
 python scripts/rules_scan.py --self

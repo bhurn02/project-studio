@@ -20,7 +20,7 @@
 
 - **Format:** Agent Skills `SKILL.md` (Markdown with YAML frontmatter)
 - **Scripts:** Python 3.8+, standard library only (`rules_scan.py`); Playwright for `viewport_audit.py`
-- **CI:** GitHub Actions on Ubuntu, Windows and macOS
+- **CI:** GitHub Actions on Ubuntu and Windows
 - **Install:** `npx skills add bhurn02/project-studio -g`, or `git clone` into an agent's skills folder
 
 ## 3. Code Structure
