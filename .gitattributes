@@ -1,0 +1,14 @@
+# Normalize line endings so Windows checkouts stay byte-identical to Linux and macOS ones.
+* text=auto eol=lf
+
+*.md   text eol=lf
+*.sh   text eol=lf
+*.py   text eol=lf
+*.json text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+
+*.png binary
+*.jpg binary
+*.gif binary
+*.webp binary

@@ -1,0 +1,92 @@
+# Checkpoints, rules scan, final gate, wrap-up
+
+## Rules scan (end of every batch)
+
+Run on the files this batch created or changed, from the project root. The bundled script works the same on Windows, Linux and macOS (Python 3.8+, no packages):
+
+```bash
+python <project-studio-dir>/scripts/rules_scan.py --changed            # before committing: staged, unstaged, untracked
+python <project-studio-dir>/scripts/rules_scan.py --since HEAD~1       # after the batch commit
+python <project-studio-dir>/scripts/rules_scan.py path/one.tsx docs/x.md
+```
+
+It exits 1 on any failure and prints `rules scan: clean` otherwise. It skips `node_modules/`, `graphify-out/`, `.code-review-graph/` and `.next/`, and computes the hue of hex, `rgb()` and `hsl()` gradient stops, so only blue to purple stops (hue 190 to 300) fail. Use `--scaffold` on scaffold batches to also fail on leftover template placeholders.
+
+Fallback when Python is unavailable (Git Bash, Linux or macOS shell). Replace `$FILES` with the list (for a committed batch: `git diff --name-only HEAD~1`; before committing: `git diff --name-only; git ls-files --others --exclude-standard`).
+
+```bash
+FILES=$( { git diff --name-only; git diff --name-only --cached; git ls-files --others --exclude-standard; } | sort -u | grep -vE '^(node_modules|graphify-out|\.code-review-graph|\.next)/' )
+
+# 1. Em and en dashes (Git Bash needs the UTF-8 locale for -P)
+LC_ALL=C.UTF-8 grep -nP "\x{2014}|\x{2013}" $FILES
+
+# 2. External CDN links
+grep -nE "cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|next/font/google" $FILES
+
+# 3. Cool-hue gradients (Tailwind classes and raw CSS)
+grep -nE "(from|via|to)-(blue|indigo|violet|purple|fuchsia|sky)-[0-9]{2,3}|bg-gradient-to-[a-z]+.*(blue|indigo|violet|purple)|linear-gradient\([^)]*(blue|indigo|violet|purple|#[0-9a-fA-F]{3,8})" $FILES
+
+# 4. Leftover template placeholders (scaffold batches)
+grep -nE "<(placeholder|Product|slug|ts|gate commands)>|<!-- /?stack" $FILES
+```
+
+For scaffold batches, also read each generated file once for any other `<...>` placeholder from `scaffold-templates.md` (`<priority>`, `<route>`, `<role>`); a pattern cannot catch them all without matching real HTML.
+
+Every hit in 1, 2 and 4 is a failure: fix it before the checkpoint. A hit in 3 with a hex value needs a look: fail it only when the hex is a blue to purple hue used as a gradient stop. Report "rules scan: clean" or the fixes made.
+
+## Checkpoint (end of every batch)
+
+1. Rules scan clean.
+2. Update the ledger table row: status `done`, notes on what changed, rejected suggestions.
+3. Stage the batch's files by name (no `git add -A`) and commit: `<Mode> <batch id>: <what changed>`. End the message with the attribution lines the session requires.
+4. Ask before pushing. Push only when the user says yes for this branch.
+5. Tell the user, in one line: "Batch <id> is committed (<hash>). Run `/clear`, then `/project-studio resume` to start Batch <next>." Then stop.
+
+The user may say "keep going" instead of clearing. Continue straight into the next batch then, but keep the checkpoint commit.
+
+## Resume
+
+On `/project-studio resume` (or "continue project-studio"):
+
+1. Read the `## project-studio` section of `docs/memory/04-current-sprint.md`. If it is missing, run the intake again.
+2. Load only the reference the next open batch names. Batch IDs: N1 to N5 (`new-project.md`), U1 and U2 (`ux-flow.md`), B0 to B3, R1 to R3, F1 and F2 (`ui-chains.md`).
+3. Restate mode, track, and next batch in one line, and start it. Do not re-ask questions the ledger answers.
+4. **The ledger's batch table is the plan.** Resume never inserts batches into a run that is already under way. A ledger written before `ux-flow` existed (no U1 or U2 rows) continues exactly as recorded. If its mode is `baseline-ui` (App / Admin) or `redesign` and its next batch has not started building yet (B0, B1 or R1), mention in one line that `ux-flow` is available and continue unless the user asks for it. When the run finishes, list `ux-flow` among the suggested next modes if the project has no `03-user-journey.md`.
+
+## Final batch (Mode 2 B3, Mode 3 R3, Mode 4 F2)
+
+1. **Viewport audit** with `webapp-testing`'s server helper:
+
+   ```bash
+   python <webapp-testing-dir>/scripts/with_server.py --server "npm run dev" --port 3000 -- \
+     python <project-studio-dir>/scripts/viewport_audit.py --route <route> [--route <route> ...] --label after
+   ```
+
+   `<webapp-testing-dir>` is where intake step 4 found `webapp-testing` (usually `~/.claude/skills/webapp-testing`). Without it, start the dev server in the background yourself and run only the `viewport_audit.py` part.
+
+   **Linux and macOS:** run as written (`python3` if `python` is missing). **Git Bash on Windows:** prefix the whole command with `MSYS_NO_PATHCONV=1` (otherwise `--route /pricing` is rewritten into a Windows path) and pass the helper as a Windows-form path, `"$(cygpath -m <webapp-testing-dir>/scripts/with_server.py)"`, since `~` is no longer converted for you. From PowerShell no prefix is needed. If `localhost` returns an empty response, use `--base http://127.0.0.1:<port>`.
+
+   Non-Node stacks: swap the server command (`php -S localhost:8000 -t public`, `dotnet run --urls http://localhost:5000`) and pass `--base`. Use `--ignore "<selector>"` for dev-only toolbars. It captures 1440x900, 834x1112 and 390x844 and fails on header overlap, text collisions, clipped text, horizontal scroll, em or en dashes, cool-hue gradients, external (CDN) requests, and page errors. Needs `pip install playwright` and `playwright install chromium` once.
+2. **Look at every screenshot** with the Read tool. The script checks geometry; only looking catches a weak hierarchy, text on a busy background, or a screen that reads as a template. When `03-user-journey.md` exists, also check each route in scope against it: its menu entries and shell, and its five states (trigger Empty and Inline Error through the UI or sample data where you can; list states you could not trigger).
+3. **Failures:** invoke `Skill(skill: "systematic-debugging")`. Reproduce, find the root cause, fix it, re-run the audit. No magic margins to hide a collision.
+4. **Release gate**, by stack. All must pass, with the real output shown:
+
+   | Stack | Commands |
+   |---|---|
+   | Next.js | `npx tsc --noEmit` · `npm run lint` · `npm test` · `npm run build` |
+   | PHP | `php -l` on changed files · `composer test` or `vendor/bin/phpunit` · Tailwind CLI build |
+   | .NET | `dotnet build` · `dotnet test` |
+
+   A missing script (for example no `test` script yet) is reported as missing, never as passing.
+5. **Offer `/code-review`** on the branch diff: "Run `/code-review` on this branch before the final commit?" Apply confirmed findings, then re-run the gate.
+6. **Verify:** invoke `Skill(skill: "verification-before-completion")`. Claim done only with the evidence in hand: audit summary, screenshot paths, gate output.
+7. **Wrap-up** (below), then the final checkpoint commit.
+
+## Wrap-up (end of every mode)
+
+Per the project's `CLAUDE.md` Session Wrap-Up Protocol, in order:
+
+1. `docs/memory/04-current-sprint.md`: completed items with `YYYY-MM-DD HH:mm:ss` timestamps; mark the project-studio ledger done.
+2. `docs/memory/02-decisions.md`: a new ADR for each design or architecture choice made in this run (for example the visual direction from `frontend-design`, a redesign replacing the old world, the B0 sample-data boundary, the shell and navigation taxonomy from `ux-flow`). Update the Decision Index.
+3. `docs/memory/01-architecture.md`: new routes, shells, token files, copy modules, scripts, and a link to `docs/<slug>/03-user-journey.md` when `ux-flow` ran.
+4. Graphs, once, at the project root: `code-review-graph build`, then `graphify update .`. Never during active work.

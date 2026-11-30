@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Audit output when the scripts are run from this folder
+.audit/
+
+# Local agent working notes (readme-studio positioning context)
+.claude/
+
+# OS junk
+.DS_Store
+Thumbs.db

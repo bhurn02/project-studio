@@ -1,0 +1,141 @@
+# Intake: inspection checklist and question scripts
+
+Read only during intake. Write nothing until the user answers.
+
+## 1. Inspection checklist
+
+Run these from the project root and keep the output short. They run as written on Linux and macOS; on Windows, use the Bash tool (Git Bash) or the PowerShell equivalents.
+
+```bash
+git rev-parse --is-inside-work-tree 2>/dev/null && git branch --show-current && git status --short | head -20
+ls -a
+ls CLAUDE.md AGENTS.md PRODUCT.md DESIGN.md .cursor/rules 2>/dev/null
+ls docs docs/memory 2>/dev/null
+ls package.json composer.json *.csproj *.sln next.config.* vite.config.* tailwind.config.* postcss.config.* 2>/dev/null
+ls .gitignore .graphifyignore .code-review-graphignore graphify-out .code-review-graph .worktrees worktrees 2>/dev/null
+grep -l "impeccable:product-schema" PRODUCT.md 2>/dev/null
+```
+
+UI route discovery (first hit per row is enough; cap each at 30 lines):
+
+| Stack | Look for |
+|---|---|
+| Next.js App Router | `src/app/**/page.tsx`, `app/**/page.tsx`, `layout.tsx` route groups like `(admin)` |
+| Next.js Pages / Vite React | `pages/**/*.tsx`, `src/routes/**`, `src/pages/**` |
+| PHP | `pages/**/*.php`, `public/**/*.php`, `views/**`, `resources/views/**/*.blade.php` |
+| .NET | `Pages/**/*.cshtml`, `Views/**/*.cshtml`, `**/*.razor` |
+| Static | `*.html` at the root or in `public/` |
+
+CDN check on existing code (feeds the guardrail list; do not fix during intake):
+
+```bash
+grep -rInE "cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com" --include=*.{html,tsx,jsx,ts,js,php,cshtml,razor,css} . 2>/dev/null | grep -v node_modules | head
+```
+
+## 2. Mode evidence
+
+Report what you found as a short table, then propose one mode:
+
+| Signal | Points to |
+|---|---|
+| No `docs/`, no routes, empty or near-empty repo | `new-project` |
+| PRD or specs in `docs/`, `docs/memory/` present, routes absent or only a default scaffold page | `baseline-ui` |
+| Real routes with styled screens, user says "new look", "overhaul", "rebrand", "start the UI over" | `redesign` |
+| Real routes, user says "polish", "tighten", "clean up", "fix spacing", names specific components | `refine` |
+| Docs and UI both missing but the user names a UI task | `new-project` first (it runs `ux-flow` after the PRD), then offer `baseline-ui` |
+| PRD present, no real UI, no `docs/<slug>/03-user-journey.md`, App / Admin product | `ux-flow`, then `baseline-ui` |
+| Real routes, user says "navigation", "menu", "sidebar", "flow", "IA", "too many clicks", "users get lost", "wireframes", or asks to restructure before restyling | `ux-flow` |
+
+`impeccable` counts as initialized only when `PRODUCT.md` exists and contains `<!-- impeccable:product-schema`. A `DESIGN.md` alone does not count. Record the result in the ledger; the UI modes use it to decide whether to run `impeccable init`.
+
+## 3. Question scripts
+
+Ask with the AskUserQuestion tool when available (at most four questions per call, the recommended option first and labelled "(Recommended)"). Fill in anything the repo already proves and ask the user to confirm it rather than asking from scratch.
+
+### Mode confirmation (always first)
+
+> I found: <evidence, one line each>. This looks like **<mode>**. Is that right?
+> 1. `new-project`: discovery, PRD, user journey and ADRs, ICM scaffold, graph tooling
+> 2. `baseline-ui`: first UI and design system from the existing docs
+> 3. `redesign`: new visual world for existing screens
+> 4. `refine`: polish existing screens without layout changes
+> 5. `ux-flow`: menus, screen transitions, containers and low-fidelity wireframes, before any styling
+
+The AskUserQuestion tool takes at most four options. Offer the proposed mode first, then the three most plausible others; the user can still name the fifth through "Other".
+
+### `new-project`
+
+Round 1, discovery:
+1. What are you building, in one or two sentences, and for whom?
+2. What problem does it replace or fix today (a legacy tool, a spreadsheet, nothing)?
+3. What is the first release: the smallest slice that would be useful on its own?
+4. Project name and slug (used for `docs/<slug>/`)?
+
+Round 2, stack and setup:
+1. Stack: **Next.js + Supabase + offline Tailwind CSS (Recommended)**, PHP + MSSQL, .NET (ASP.NET Core / Razor + MSSQL), or other (name it).
+2. Deploy target: Vercel, on-premise Windows Server / IIS, both (dual deployment), undecided.
+3. Git: initialize a repo here, already a repo, or connect to an existing remote?
+4. Parallel work: set up git worktrees now (only if you plan to run branches side by side)?
+
+Round 3, only if gaps remain: roles and permissions, data sensitivity (PII, payments), hard constraints (legacy parity, offline use, accessibility level).
+
+### `baseline-ui`
+
+1. Track: **Public / Marketing** or **App / Admin**? If both, which first (one track per run)?
+2. Which routes or shells are in this run? (Offer the list found in the specs.)
+3. Any binding visual constraints: an existing brand, logo, required fonts or colors, a reference you like, or "none, give it a distinct direction"?
+4. App / Admin only: should Batch B0 build a functional baseline (routes, shells, guards, labeled sample data) before any design work? (Recommended: yes when the shells do not exist yet.)
+
+### `redesign`
+
+1. Which screens or routes are in scope? (Offer the discovered list.)
+2. Are these public or marketing pages, or internal app or admin screens? (Decides `cro` and `fixing-metadata`.)
+3. What must survive: copy, information architecture, component APIs, routes, data contracts?
+4. Visual direction: **keep the current look (structure only)**, or a new visual world from `frontend-design` (name any binding constraint or reference)? Recommend structure only when a confirmed `03-user-journey.md` exists and the user's complaint is navigation, flow or clutter rather than the look; recommend a new world otherwise.
+
+### `ux-flow`
+
+Scope only. The business-rule questions come after the blueprint (U1 step 3 in `ux-flow.md`), so keep this round to one or two questions.
+
+1. Which roles or modules are in scope? (Offer the roles and route groups found; Recommended: all of them, so the menu taxonomy is designed as one system.)
+2. Brownfield only: where should the result go next if the blueprint changes navigation: straight into `redesign`, or stop after the document?
+
+### `refine`
+
+1. Which routes or components are in scope?
+2. What bothers you most today (spacing, type, contrast, motion, copy, states)?
+3. Confirm: layout, section order and navigation stay as they are. (If the user wants those changed, offer `redesign`.)
+
+## 4. No ledger file yet (any mode except `new-project`)
+
+If `docs/memory/04-current-sprint.md` does not exist (a project without `docs/`, or one never scaffolded by this skill), ask once:
+
+> This project has no `docs/memory/04-current-sprint.md`. Create it with only the `## project-studio` ledger section, so `/project-studio resume` works after `/clear`? (Recommended: yes)
+
+- **Yes:** create `docs/memory/04-current-sprint.md` containing a title line and the ledger section only. Do not create the other memory files; that is `new-project` scaffolding.
+- **No:** keep the ledger in the conversation, stay in one session through the mode's last batch, and do not suggest `/clear` at checkpoints. Say once that `resume` will not work for this run.
+
+## 5. After the answers
+
+- Summarize the settings in three to six lines and ask for a go-ahead only if something was inferred rather than answered.
+- Record mode, track, stack, scope, binding constraints, impeccable init status, and the companion-skill check in the ledger section of `docs/memory/04-current-sprint.md`:
+
+```markdown
+## project-studio
+
+- **Started:** YYYY-MM-DD HH:mm:ss
+- **Mode / track:** <mode> / <track or n/a> (redesign also records: structure-only | new world)
+- **Stack:** <stack>
+- **Scope:** <routes or deliverables>
+- **Binding constraints:** <list or none>
+- **User journey:** `docs/<slug>/03-user-journey.md` (<ts>) | none
+- **impeccable initialized:** yes | no (init runs in <batch>)
+- **Companions:** found <list>; fallback <list>
+
+| Batch | Status | Commit | Notes |
+|---|---|---|---|
+| <id> | pending | | |
+
+**Rejected suggestions:** <skill: suggestion, rule it broke>
+**Open items:** <list>
+```

@@ -1,0 +1,30 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rules:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scripts compile
+        run: python -m py_compile scripts/rules_scan.py scripts/viewport_audit.py
+      - name: Skill package self-check (frontmatter, dashes, LF endings)
+        run: python scripts/rules_scan.py --self
+      - name: Demo fixture must fail the project scan
+        run: |
+          if python scripts/rules_scan.py docs/demo/page.html; then
+            echo "expected a failure on the demo fixture"; exit 1
+          fi
