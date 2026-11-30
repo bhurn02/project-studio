@@ -224,6 +224,23 @@ def frontmatter(text):
     return fields
 
 
+def package_files(root):
+    """Files the package would publish: git's tracked plus untracked-but-not-ignored files,
+    so local, git-ignored files (.mcp.json, .claude/, graph outputs) are skipped. Outside a
+    git checkout, walk the folder and skip dot folders."""
+    try:
+        out = subprocess.run(["git", "-c", "core.quotepath=off", "ls-files", "-z", "-co", "--exclude-standard"],
+                             cwd=root, capture_output=True, check=True)
+        names = [n for n in out.stdout.decode("utf-8", "replace").split("\0") if n]
+        return [os.path.join(root, n) for n in sorted(names) if os.path.isfile(os.path.join(root, n))]
+    except (OSError, subprocess.CalledProcessError):
+        files = []
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")]
+            files += [os.path.join(dirpath, f) for f in sorted(filenames)]
+        return files
+
+
 def scan_self():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     fails, warns = [], []
@@ -252,24 +269,21 @@ def scan_self():
     for ref in sorted(set(re.findall(r"`((?:references|scripts)/[\w./-]+\.\w+)`", text))):
         if not os.path.isfile(os.path.join(root, ref)):
             fails.append(("SKILL.md", 0, "missing-file", ref))
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")]
-        for f in sorted(filenames):
-            path = os.path.join(dirpath, f)
-            if not is_text(path):
-                continue
-            rel = os.path.relpath(path, root)
-            with open(path, "rb") as fh:
-                raw = fh.read()
-            if b"\r\n" in raw:
-                fails.append((rel, 0, "crlf", "CRLF line endings (expected LF)"))
-            if raw and not raw.endswith(b"\n"):
-                warns.append((rel, 0, "eof", "no final newline"))
-            for n, line in enumerate(raw.decode("utf-8", "replace").splitlines(), 1):
-                if DASH.search(line):
-                    fails.append((rel, n, "dash", line.strip()[:120]))
-                if line != line.rstrip() and not rel.endswith(".md"):
-                    warns.append((rel, n, "whitespace", "trailing whitespace"))
+    for path in package_files(root):
+        if not is_text(path):
+            continue
+        rel = os.path.relpath(path, root)
+        with open(path, "rb") as fh:
+            raw = fh.read()
+        if b"\r\n" in raw:
+            fails.append((rel, 0, "crlf", "CRLF line endings (expected LF)"))
+        if raw and not raw.endswith(b"\n"):
+            warns.append((rel, 0, "eof", "no final newline"))
+        for n, line in enumerate(raw.decode("utf-8", "replace").splitlines(), 1):
+            if DASH.search(line):
+                fails.append((rel, n, "dash", line.strip()[:120]))
+            if line != line.rstrip() and not rel.endswith(".md"):
+                warns.append((rel, n, "whitespace", "trailing whitespace"))
     print("skill: %s  description: %d/1023 characters" % (name or "?", len(desc)))
     return fails, warns
 
