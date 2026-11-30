@@ -11,14 +11,6 @@ Then type `/project-studio` in your agent, or ask it to "use project-studio" on 
 [![check](https://github.com/bhurn02/project-studio/actions/workflows/check.yml/badge.svg)](https://github.com/bhurn02/project-studio/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.gif">
-  <source media="(prefers-color-scheme: light)" srcset="docs/demo-light.gif">
-  <img alt="Terminal running rules_scan.py: the skill self-check passes, then the demo page fails on a Google Fonts link and two blue-to-purple gradients" src="docs/demo-light.gif">
-</picture>
-
-<!-- TODO(capture): record a clean <10s loop of a /project-studio intake (repo inspection, proposed mode, the question round) in Screen Studio or Kap, crop out desktop clutter, save as docs/intake.gif -->
-
 ## Why
 
 Ask an agent to "build the dashboard" and it writes code before anyone has agreed who the users are. Menus end up mirroring database tables. A redesign quietly breaks navigation, and a polish pass moves the layout. After a context reset the agent no longer knows which step it was on, and the result looks like every other generated app: Tailwind from a CDN, Google Fonts links, a purple gradient hero, em dashes in the copy.
@@ -195,7 +187,7 @@ project-studio/
   scripts/
     rules_scan.py              cross-platform rules scan and package self-check
     viewport_audit.py          Playwright audit at three viewports
-  docs/                        demo tapes and fixture for this README
+  docs/demo/page.html          rule-breaking fixture that the CI scan must fail
 ```
 
 ## Local development
@@ -221,9 +213,6 @@ python scripts/rules_scan.py --self
 ```
 
 It validates the `SKILL.md` frontmatter (description under 1,024 characters), checks that every referenced file exists, and fails on em or en dashes and CRLF line endings. `.gitattributes` keeps checkouts on LF.
-
-To re-render the demo GIFs, install [VHS](https://github.com/charmbracelet/vhs) and run `vhs docs/demo.tape` and `vhs docs/demo-light.tape` from the repo root. On Windows a render occasionally fails while the shell starts; run it again.
-
 ## License
 
 [MIT](LICENSE)
