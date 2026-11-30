@@ -45,6 +45,9 @@ Report what you found as a short table, then propose one mode:
 | Docs and UI both missing but the user names a UI task | `new-project` first (it runs `ux-flow` after the PRD), then offer `baseline-ui` |
 | PRD present, no real UI, no `docs/<slug>/03-user-journey.md`, App / Admin product | `ux-flow`, then `baseline-ui` |
 | Real routes, user says "navigation", "menu", "sidebar", "flow", "IA", "too many clicks", "users get lost", "wireframes", or asks to restructure before restyling | `ux-flow` |
+| Existing app, user says "review", "audit", "what's wrong", "health check", "before we change anything", or cannot say which fix comes first | `audit` |
+| User asks for a README, user guide, help docs, SOPs, a runbook, an admin guide or a manual | `docs` |
+| UI changes the user wants are unclear and the app is large or inherited | `audit` first, then the mode its report recommends |
 
 `impeccable` counts as initialized only when `PRODUCT.md` exists and contains `<!-- impeccable:product-schema`. A `DESIGN.md` alone does not count. Record the result in the ledger; the UI modes use it to decide whether to run `impeccable init`.
 
@@ -60,8 +63,10 @@ Ask with the AskUserQuestion tool when available (at most four questions per cal
 > 3. `redesign`: new visual world for existing screens
 > 4. `refine`: polish existing screens without layout changes
 > 5. `ux-flow`: menus, screen transitions, containers and low-fidelity wireframes, before any styling
+> 6. `audit`: findings-only review of structure, flows, UI, accessibility and docs; changes nothing
+> 7. `docs`: a README, user guides and SOPs, or a manual, verified against the code
 
-The AskUserQuestion tool takes at most four options. Offer the proposed mode first, then the three most plausible others; the user can still name the fifth through "Other".
+The AskUserQuestion tool takes at most four options. Offer the proposed mode first, then the three most plausible others; the user can still name any other mode through "Other".
 
 ### `new-project`
 
@@ -106,6 +111,14 @@ Scope only. The business-rule questions come after the blueprint (U1 step 3 in `
 2. What bothers you most today (spacing, type, contrast, motion, copy, states)?
 3. Confirm: layout, section order and navigation stay as they are. (If the user wants those changed, offer `redesign`.)
 
+### `audit`
+
+The four questions in `audit.md` section 2: areas, routes in scope, how to run the app, report destination. Also confirm whether the build may run.
+
+### `docs`
+
+The questions in `docs.md` section 1: deliverable, then the README vibe, or roles, output folder, deployment profile and visual aids for Guides and Manual. If the request already names the deliverable or the vibe, state it and confirm instead of asking.
+
 ## 4. No ledger file yet (any mode except `new-project`)
 
 If `docs/memory/04-current-sprint.md` does not exist (a project without `docs/`, or one never scaffolded by this skill), ask once:
@@ -124,7 +137,7 @@ If `docs/memory/04-current-sprint.md` does not exist (a project without `docs/`,
 ## project-studio
 
 - **Started:** YYYY-MM-DD HH:mm:ss
-- **Mode / track:** <mode> / <track or n/a> (redesign also records: structure-only | new world)
+- **Mode / track:** <mode> / <track or n/a> (redesign also records: structure-only | new world; audit records the areas; docs records the deliverable and vibe or settings)
 - **Stack:** <stack>
 - **Scope:** <routes or deliverables>
 - **Binding constraints:** <list or none>

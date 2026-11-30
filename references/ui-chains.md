@@ -141,7 +141,7 @@ Wrap-up ADR: the navigation taxonomy and shell from the journey, and "visual wor
 
 ## Mode 4: refine
 
-**Before F1:** capture "before" screenshots (`--label before`). Write the scope (routes and components) and the "do not touch" list to the ledger: layout grid, section order, navigation, component structure, copy meaning.
+**Before F1:** when a `docs/audit/*-audit.md` report exists, offer its findings marked "Fix with `refine`" as the scope. Capture "before" screenshots (`--label before`). Write the scope (routes and components) and the "do not touch" list to the ledger: layout grid, section order, navigation, component structure, copy meaning.
 
 Stop rule: if a fix needs a layout or structural change, do not make it. List it under "Open items" and offer `redesign`. Exception: a missing state defined in a confirmed `03-user-journey.md` (Loading, Empty, Inline Error, Permission-Restricted) is added in F1, inside the existing layout.
 

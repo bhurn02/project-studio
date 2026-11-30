@@ -1,7 +1,7 @@
 # project-studio Architecture
 
 **Product:** project-studio · an agent skill that runs product, UX, design and documentation practice on a project at any stage
-**Updated:** 2026-12-01 00:26:44 (initial memory scaffold)
+**Updated:** 2026-12-01 09:28:54 (audit and docs modes)
 **Repo:** github.com/bhurn02/project-studio (public, MIT)
 
 ---
@@ -26,12 +26,14 @@
 ## 3. Code Structure
 
 ```text
-SKILL.md                 intake, five modes, non-negotiable rules, companion fallbacks
+SKILL.md                 intake, seven modes by lifecycle stage, non-negotiable rules, companion fallbacks
 references/
   intake.md              repo inspection, mode evidence, question scripts, ledger format
   new-project.md         Mode 1 batches N1 to N5 and tooling
   ux-flow.md             Mode 5 UX laws, containers, five states, journey template
   ui-chains.md           Modes 2 to 4 batch tables, Structure-only variant
+  audit.md               Mode 6 audit: write boundary, A1 to A3, finding format, report template
+  docs.md                Mode 7 docs: README vibes, Diataxis map, SOP layout, capture, fact-check, D1 to D4
   scaffold-templates.md  CLAUDE.md, Cursor rule, docs/memory, ignore files for new projects
   gate-and-wrap-up.md    rules scan, checkpoint, resume, final gate, wrap-up
 scripts/

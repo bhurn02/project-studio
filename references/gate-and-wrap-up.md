@@ -49,11 +49,13 @@ The user may say "keep going" instead of clearing. Continue straight into the ne
 On `/project-studio resume` (or "continue project-studio"):
 
 1. Read the `## project-studio` section of `docs/memory/04-current-sprint.md`. If it is missing, run the intake again.
-2. Load only the reference the next open batch names. Batch IDs: N1 to N5 (`new-project.md`), U1 and U2 (`ux-flow.md`), B0 to B3, R1 to R3, F1 and F2 (`ui-chains.md`).
+2. Load only the reference the next open batch names. Batch IDs: N1 to N5 (`new-project.md`), U1 and U2 (`ux-flow.md`), B0 to B3, R1 to R3, F1 and F2 (`ui-chains.md`), A1 to A3 (`audit.md`), D1 to D4 (`docs.md`).
 3. Restate mode, track, and next batch in one line, and start it. Do not re-ask questions the ledger answers.
 4. **The ledger's batch table is the plan.** Resume never inserts batches into a run that is already under way. A ledger written before `ux-flow` existed (no U1 or U2 rows) continues exactly as recorded. If its mode is `baseline-ui` (App / Admin) or `redesign` and its next batch has not started building yet (B0, B1 or R1), mention in one line that `ux-flow` is available and continue unless the user asks for it. When the run finishes, list `ux-flow` among the suggested next modes if the project has no `03-user-journey.md`.
 
 ## Final batch (Mode 2 B3, Mode 3 R3, Mode 4 F2)
+
+`audit` (A3) and `docs` (D4) do not use this section: they change no app code, so they have no release gate. Their final batches are defined in `audit.md` and `docs.md`; the rules scan, checkpoint and wrap-up below still apply.
 
 1. **Viewport audit** with `webapp-testing`'s server helper:
 
@@ -88,5 +90,5 @@ Per the project's `CLAUDE.md` Session Wrap-Up Protocol, in order:
 
 1. `docs/memory/04-current-sprint.md`: completed items with `YYYY-MM-DD HH:mm:ss` timestamps; mark the project-studio ledger done.
 2. `docs/memory/02-decisions.md`: a new ADR for each design or architecture choice made in this run (for example the visual direction from `frontend-design`, a redesign replacing the old world, the B0 sample-data boundary, the shell and navigation taxonomy from `ux-flow`). Update the Decision Index.
-3. `docs/memory/01-architecture.md`: new routes, shells, token files, copy modules, scripts, and a link to `docs/<slug>/03-user-journey.md` when `ux-flow` ran.
+3. `docs/memory/01-architecture.md`: new routes, shells, token files, copy modules, scripts, and a link to `docs/<slug>/03-user-journey.md` when `ux-flow` ran, to the audit report when `audit` ran, and to the guide index or manual when `docs` ran. An `audit` run adds no ADRs (it decides nothing); it adds its suggested fixing order to `05-backlog.md` when that file exists.
 4. Graphs, once, at the project root: `code-review-graph build`, then `graphify update .`. Never during active work.

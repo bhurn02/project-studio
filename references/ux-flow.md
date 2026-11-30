@@ -142,6 +142,8 @@ Do not ask what the sources answer.
 4. Role checks: middleware, guards, `[Authorize]`, session role checks, RLS policies that gate screens.
 5. State coverage: grep for loading, empty, error, and forbidden handling per route.
 
+When a `docs/audit/*-audit.md` report exists, read its "Structure and flows" findings first and confirm each against the code instead of re-deriving it.
+
 Brownfield audit findings to report (one line each, with file references):
 - Top-level items over 7 for any role, or depth over 2
 - Items that mirror tables instead of tasks

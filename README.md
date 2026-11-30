@@ -4,7 +4,7 @@
 
 **If you're a developer, this is the part nobody taught you:** requirements, user flows, wireframes, a design system and documentation, brought in at any point in a project, whether it's a new build, an enhancement or a review of what you already have.
 
-Your agent inspects the repo, proposes one of five modes, asks before it writes a file, and works in checkpointed batches you can resume after a context reset.
+Your agent inspects the repo, proposes one of seven modes, asks before it writes a file, and works in checkpointed batches you can resume after a context reset.
 
 ```bash
 npx skills add bhurn02/project-studio -g
@@ -32,6 +32,8 @@ Each stage of a project gets its own mode, gates and checks:
 | First UI (`baseline-ui`) | The first screens look like a template | A named visual direction, a design system recorded in `DESIGN.md`, and routes built from the user journey |
 | Rework (`redesign`) | A new look breaks navigation, or a navigation fix forces a new look | A new-world variant for a fresh look, or the Structure-only track: rebuilt menus, containers and states that keep the current look |
 | Polish (`refine`) | Polish drifts into layout changes | Layout, section order and navigation stay fixed; anything structural is stopped and offered as a `redesign` |
+| Review (`audit`) | You inherit an app and don't know which problem to fix first | A findings-only report with evidence, a severity and the mode that fixes each finding, in a suggested order; no file outside the report is touched |
+| Document (`docs`) | Docs drift from the code, or never get written | A README in one of four styles, or user guides, SOPs and a manual, with every command, label, role and screenshot checked against the code |
 | Continuity | Context is lost after `/clear` | A ledger in `docs/memory/04-current-sprint.md` records mode, answers and batch status; `/project-studio resume` picks up at the next open batch |
 | Verification | Style rules live in your head | `scripts/rules_scan.py` fails a checkpoint on CDN links, banned gradients and dashes; `scripts/viewport_audit.py` fails the final batch on header overlap, text collisions, clipped text and horizontal scroll |
 
@@ -82,7 +84,7 @@ The instructions are written against Claude Code's tools (`AskUserQuestion`, `/c
    /project-studio resume
    ```
 
-## The five modes
+## The seven modes
 
 | Mode | Use it when | What you get |
 |---|---|---|
@@ -91,8 +93,10 @@ The instructions are written against Claude Code's tools (`AskUserQuestion`, `/c
 | `baseline-ui` | Product docs exist but the UI does not | A first UI and design system, Public / Marketing or App / Admin track |
 | `redesign` | Screens exist and need a new look, or a new structure that keeps the current look | New world: rebuilt screens in a fresh visual direction. Structure only: menus, shells, containers and states rebuilt from a confirmed user journey, current look kept. Both with before/after screenshots at three viewports |
 | `refine` | Screens exist and need polish without layout changes | Spacing, type, contrast, motion, copy and missing states fixed in place |
+| `audit` | You want to know what is wrong before changing anything | `docs/audit/<date>-audit.md`: findings on structure and flows, UI rules, accessibility and motion, and docs, each with evidence, severity and the mode that fixes it; viewport screenshots and gate results |
+| `docs` | The project needs a README, user guides, SOPs or a manual | A README in a chosen style (visual, minimal, recruiter-friendly, design system), or role-based guides and SOPs with an index, or a manual packaged as `.docx` and `.pdf`; Playwright and VHS screenshots rendered from scripts; a fact-check of every claim against the code |
 
-`new-project` runs `ux-flow` after the PRD is locked, so the delivery plan is built from a confirmed screen inventory. A brownfield `ux-flow` hands off to `redesign` (Structure only by default), `refine` or `baseline-ui`, depending on what the confirmed blueprint changes.
+`new-project` runs `ux-flow` after the PRD is locked, so the delivery plan is built from a confirmed screen inventory. A brownfield `ux-flow` hands off to `redesign` (Structure only by default), `refine` or `baseline-ui`, depending on what the confirmed blueprint changes. An `audit` report feeds the next mode: `ux-flow` starts from its structure findings and `refine` takes its polish findings as scope. `docs` reads what the other modes wrote (PRD, user journey, `DESIGN.md`, decisions, the audit) and lets the code settle every disagreement.
 
 ## How a run flows
 
@@ -103,11 +107,17 @@ flowchart TD
   M --> NP["new-project<br/>references/new-project.md"]
   M --> UX["ux-flow<br/>references/ux-flow.md"]
   M --> UI["baseline-ui, redesign, refine<br/>references/ui-chains.md"]
+  M --> AU["audit<br/>references/audit.md"]
+  M --> DO["docs<br/>references/docs.md"]
   NP -->|after the PRD| UX
   UX -->|hand off| UI
+  AU -->|suggested order| UX
+  AU -->|suggested order| UI
   NP --> B["Batch"]
   UX --> B
   UI --> B
+  AU --> B
+  DO --> B
   B --> RS["scripts/rules_scan.py"]
   RS --> C["Checkpoint commit<br/>references/gate-and-wrap-up.md"]
   C --> L[("docs/memory/04-current-sprint.md<br/>ledger in your project")]
@@ -132,7 +142,7 @@ python ~/.claude/skills/project-studio/scripts/rules_scan.py --changed
 
 Adjust the path if your agent installed the skill elsewhere. Use `--since HEAD~1` after a commit, pass file or folder paths directly, or add `--scaffold` to also catch leftover `<placeholder>` text. On Linux and macOS, use `python3` if `python` is not on your PATH.
 
-**`scripts/viewport_audit.py`** runs in the final batch of every UI mode. It loads each route at 1440x900, 834x1112 and 390x844 with Playwright, saves first-view and full-page screenshots, and fails on header overlap, text collisions, clipped text, horizontal scroll, em or en dashes, cool-hue gradients, requests to other hosts, and page errors. Run it with `--label before` and `--label after` to compare a redesign or refine.
+**`scripts/viewport_audit.py`** runs in the final batch of every UI mode and in the `audit` mode's runtime review. It loads each route at 1440x900, 834x1112 and 390x844 with Playwright, saves first-view and full-page screenshots, and fails on header overlap, text collisions, clipped text, horizontal scroll, em or en dashes, cool-hue gradients, requests to other hosts, and page errors. Run it with `--label before` and `--label after` to compare a redesign or refine.
 
 ## Rules it enforces
 
@@ -166,6 +176,10 @@ project-studio calls other skills at fixed points in each chain. **None is requi
 | `webapp-testing` | Optional, recommended | smoke checks (B1, R1) and final batch (B3, R3, F2) | `npx skills add anthropics/skills -g -s webapp-testing` |
 | `systematic-debugging` | Optional | final batch, on audit failures | `npx skills add obra/superpowers -g -s systematic-debugging` |
 | `verification-before-completion` | Optional | final batch | `npx skills add obra/superpowers -g -s verification-before-completion` |
+| `product-marketing` | Optional | docs D1 (README positioning) | `npx skills add coreyhaines31/marketingskills -g -s product-marketing` |
+| `dx-fact-check` | Optional | docs D3 | none listed; the inline fact-check checklist in `references/docs.md` covers it |
+| `stop-slop` | Optional | docs D4 | `npx skills add hardikpandya/stop-slop -g` |
+| `docx`, `pdf` | Optional | docs D4, Manual only | `npx skills add anthropics/skills -g -s docx`, then the same with `-s pdf` |
 | graphify (CLI) | Optional | new-project N4, wrap-up | `uv tool install graphifyy` |
 | code-review-graph (CLI) | Optional | new-project N4, wrap-up | `uv tool install code-review-graph` |
 
@@ -177,10 +191,8 @@ These are planned, not shipped. The goal is one skill that covers a project from
 
 | Planned | What it adds |
 |---|---|
-| Docs phase | README and user-manual batches, folding in my `readme-studio` and `manual-studio` skills |
 | `backend` mode | Domain modeling, API contracts, layering and tests, guided by SOLID, DRY, KISS, YAGNI and separation of concerns, with the same intake, batches and ADRs as the UI modes |
 | `launch` mode | Positioning from what the repo proves, release notes, directory submissions and launch posts, each a draft until you approve it |
-| `audit` mode | A findings-only review of an existing app's structure, flows, UI and docs, with no changes made |
 
 Watch the repo for releases, or open an issue to say which one you'd use first.
 
@@ -203,6 +215,8 @@ project-studio/
     new-project.md             Mode 1 batches and tooling
     ux-flow.md                 Mode 5 UX laws, containers, five states, journey template
     ui-chains.md               Modes 2 to 4 batch tables, Structure-only variant
+    audit.md                   Mode 6 audit areas, finding format, report template
+    docs.md                    Mode 7 README vibes, guide and SOP layouts, capture, fact-check
     scaffold-templates.md      CLAUDE.md, Cursor rule, docs/memory files, ignore files
     gate-and-wrap-up.md        rules scan, checkpoint, resume, final gate, wrap-up
   scripts/

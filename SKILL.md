@@ -1,19 +1,19 @@
 ---
 name: project-studio
-description: Question-first studio for starting projects and building or reworking their UI. Inspects the repo, proposes one of five modes, and asks before writing. `new-project` drafts the PRD, user journey and ADRs, scaffolds CLAUDE.md with ICM memory, docs/memory/ and ignore files, and sets up graphify, code-review-graph and worktrees. `ux-flow` maps roles to menus, screen transitions, containers and low-fidelity wireframes with five states, for new or existing apps, before styling. `baseline-ui` builds the first UI and design system from existing docs. `redesign` gives existing screens a new look, or a new structure that keeps the current look; `refine` polishes them without layout changes. UI modes chain design, copy, impeccable, fixing-* and testing skills with checkpoints. Use to start or scaffold a project, plan navigation, user flows or wireframes, fix cluttered menus, build a baseline UI, or redesign, refine or polish an interface. Not for manuals, SOPs or READMEs (manual-studio, readme-studio).
+description: Question-first studio that brings product, UX, design and documentation practice to a project at any stage. Inspects the repo, proposes a mode, and asks before writing. Start: `new-project` drafts the PRD, user journey and ADRs, then scaffolds CLAUDE.md, ICM memory and graph tooling. Plan: `ux-flow` maps roles to menus, screens, containers, transitions and wireframes with five states. Build: `baseline-ui` builds the first UI and design system from the docs. Rework: `redesign` gives screens a new look or structure; `refine` polishes without layout changes. Review: `audit` reports findings on structure, flows, UI, accessibility and docs, changing nothing. Document: `docs` writes a README, user guides, SOPs or a manual, verified against the code. Use to start or scaffold a project, plan navigation or wireframes, build, redesign or polish a UI, audit an app, or document it.
 ---
 
 # project-studio
 
-Start a project with a documented, memory-driven setup (PRD, user journey, ADRs, ICM memory files, graph tooling), and build or rework its UI with the same stacked skill chains. The workflow is an **Intake gate** (inspect, detect the mode, ask) followed by **one mode**, run in batches with checkpoints between them. Do not skip the intake, reorder batches, or write a file before the intake answers come back.
+Start a project with a documented, memory-driven setup (PRD, user journey, ADRs, ICM memory files, graph tooling), build or rework its UI with stacked skill chains, review it without changing it, and document it from what the code proves. The workflow is an **Intake gate** (inspect, detect the mode, ask) followed by **one mode**, run in batches with checkpoints between them. Do not skip the intake, reorder batches, or write a file before the intake answers come back.
+
+Modes by lifecycle stage: **Start** `new-project` · **Plan** `ux-flow` · **Build** `baseline-ui` · **Rework** `redesign`, `refine` · **Review** `audit` · **Document** `docs`.
 
 ## Scope
 
-In scope: new projects (PRD, user journey, ADRs, ICM scaffolding, graph tooling), user journeys and low-fidelity wireframes for new or existing apps, a first UI and design system built from existing docs, redesigns of existing screens, and refinement passes.
+In scope: new projects (PRD, user journey, ADRs, ICM scaffolding, graph tooling), user journeys and low-fidelity wireframes for new or existing apps, a first UI and design system built from existing docs, redesigns of existing screens, refinement passes, findings-only audits of an existing app, and README, user guide, SOP and manual writing verified against the code.
 
-Out of scope, hand off instead:
-- User manuals, SOPs, help docs: `manual-studio`.
-- README.md: `readme-studio`.
+Each mode reads what earlier modes wrote when it exists: the PRD, `03-user-journey.md`, `DESIGN.md`, `docs/memory/02-decisions.md` and the latest audit report. Treat those as inputs, never as something to regenerate.
 
 **`ui-ux-pro-max` is deliberately excluded from every chain in this skill.** It pulls designs toward its catalog of preset styles and palettes. `frontend-design` sets the visual direction here so each project gets its own look. Do not add it back to a chain, and do not load it as a fallback.
 
@@ -24,6 +24,8 @@ Out of scope, hand off instead:
 - `references/ux-flow.md`: Mode 5 UX laws, menu, shell, container, density and transition rules, the five states, U1 and U2 steps, `03-user-journey.md` template, handoff table.
 - `references/scaffold-templates.md`: CLAUDE.md, Cursor rule, `docs/memory/` files, `.gitignore`, `.graphifyignore`, `.code-review-graphignore`.
 - `references/ui-chains.md`: Modes 2 to 4 batch tables, impeccable init check, smoke check.
+- `references/audit.md`: Mode 6 audit areas, finding format and severity, report template, write boundary.
+- `references/docs.md`: Mode 7 README vibes, Diataxis topic map, SOP layout, visual capture, fact-check checklist, packaging.
 - `references/gate-and-wrap-up.md`: rules scan, checkpoint and resume, final gate, wrap-up.
 - `scripts/viewport_audit.py`: 3-viewport Playwright audit (header overlap, collisions, clipping, horizontal scroll, dashes, cool-hue gradients, CDN requests, page errors).
 - `scripts/rules_scan.py`: cross-platform rules scan (em and en dashes, CDN links, cool-hue gradients, leftover placeholders) on changed or named files; `--self` checks this skill's own package.
@@ -58,11 +60,13 @@ Before claiming any batch is done, scan every file you changed for U+2014, U+201
    - UI exists and the user wants to fix navigation, menus, flows, information architecture, or too many clicks, or wants wireframes before restyling: `ux-flow`.
    - UI exists and the user wants a new look or structure: `redesign`.
    - UI exists and the user wants polish without layout changes: `refine`.
+   - The user wants to know what is wrong, or wants a review before choosing what to change: `audit`.
+   - The user wants a README, user guide, SOPs, help docs or a manual: `docs`.
 3. **Ask the mode's intake questions** from `intake.md` (at most four per round, with a recommended option first), and wait. Use the AskUserQuestion tool when available. Never ask what the repo already answers; state the inference and ask the user to confirm it.
 4. **Discover companion skills**, existence only, in this order (first match wins): `.claude/skills/<name>/`, `.cursor/skills/<name>/`, `~/.claude/skills/<name>/`, `~/.cursor/skills/<name>/`, `~/.agents/skills/<name>/`. Accept a plugin skill with the same base name (for example `frontend-design:frontend-design`). Tell the user in one line which were found and which batches will use the inline fallbacks in "Missing companion skills" below.
 5. **Write the ledger section** to `docs/memory/04-current-sprint.md` (in `new-project`, after the scaffold batch creates it; until then hold the answers in the conversation). Other modes in a project without that file: ask before creating it with only the ledger section (`intake.md`, "No ledger file yet").
 
-Companions: `brainstorming`, `writing-plans`, `using-git-worktrees`, `graphify`, `frontend-design`, `baseline-ui`, `copywriting`, `copy-editing`, `cro`, `impeccable`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata`, `web-design-guidelines`, `webapp-testing`, `systematic-debugging`, `verification-before-completion`, and the built-in `code-review`.
+Companions: `brainstorming`, `writing-plans`, `using-git-worktrees`, `graphify`, `frontend-design`, `baseline-ui`, `copywriting`, `copy-editing`, `cro`, `impeccable`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata`, `web-design-guidelines`, `webapp-testing`, `systematic-debugging`, `verification-before-completion`, `product-marketing`, `dx-fact-check`, `stop-slop`, `docx`, `pdf`, and the built-in `code-review`.
 
 ## Missing companion skills (fallback rule)
 
@@ -85,6 +89,10 @@ Every companion is optional. When a batch reaches a companion that step 4 did no
 | `webapp-testing` | Start the dev server yourself in the background, then run `scripts/viewport_audit.py` against it. |
 | `systematic-debugging` | Reproduce, find the root cause, fix it, re-run the failing check. No masking fixes. |
 | `verification-before-completion` | Show the command output for every claim of done. |
+| `product-marketing` | Build the positioning notes from the repo's own docs as `docs.md` D1 describes; ask only about gaps. |
+| `dx-fact-check` | Run the fact-check checklist in `docs.md` by hand; delete any claim the files do not prove. |
+| `stop-slop` | Apply the polish rules in `docs.md` D4. |
+| `docx`, `pdf` | Keep `manual.md` as the deliverable and give one conversion command for a converter that is installed here (check first), or say none is. |
 
 ## Mode 1: `new-project`
 
@@ -161,19 +169,55 @@ Structure before styling: role-to-menu taxonomy, shell, containers, density, tra
 | U1 Extract and propose | Silent extraction (PRD or routes, layouts, nav components, role guards), audit findings (brownfield), blueprint, 2 to 3 override questions. Writes only the ledger. | (rules in `ux-flow.md`) |
 | U2 Write and hand off | `docs/<slug>/03-user-journey.md` (menu trees, Mermaid transitions and state diagrams, ASCII wireframes), checkpoint, then offer `redesign` (IA, shell or container changes; structure-only variant when the look stays), `refine` (missing states only) or `baseline-ui` (routes not built yet) | none |
 
+## Mode 6: `audit` (findings only)
+
+**Load:** `references/audit.md`.
+
+A review of an existing project that changes nothing. It reports what is wrong, with evidence and a severity, and names the mode that would fix each finding. **Write boundary:** the only files it writes are the report (`docs/audit/<YYYY-MM-DD>-audit.md`), the ledger section, and screenshots under `.audit/`. It never edits source, config, styles, copy or other docs, even for a one-character fix. Companion skills that normally fix things (`fixing-accessibility`, `fixing-motion-performance`, `impeccable`) run as checklists only: record what they would change, apply nothing. No UI and no docs: offer `new-project` instead.
+
+The intake fixes the areas (structure and flows, UI and visual rules, accessibility and motion, docs and memory) and the routes in scope. When `03-user-journey.md`, `DESIGN.md` or a PRD exists, the audit measures the app against them; otherwise it measures against the rules in `ux-flow.md`, `ui-chains.md` and this file.
+
+| Batch | Goal | Skills |
+|---|---|---|
+| A1 Static review | Code, docs and rules findings, no running app. Writes only the ledger. | `rules_scan.py`, `impeccable` (audit, findings only), `fixing-accessibility` (findings only), `web-design-guidelines` |
+| A2 Runtime review | `viewport_audit.py` at 3 viewports, screenshot review, five-state triggers, release-gate commands run read-only | `webapp-testing`, `fixing-motion-performance` (findings only) |
+| A3 Report and hand off | Write the report, checkpoint, then offer the fixing modes in the order the findings call for | none |
+
+## Mode 7: `docs` (README, guides, SOPs, manual)
+
+**Load:** `references/docs.md`.
+
+Documentation that matches the shipped software: every command, route, label, field, role, setting and claim traces to the code, and every screenshot is rendered from a reproducible script. The intake fixes the **deliverable**, one per run:
+
+- **README:** a GitHub README in one of four vibes (Visual with diagrams and GIFs, Minimal and technical, Clean and recruiter-friendly, Design system or UI spec).
+- **Guides:** modular, cross-linked Markdown user guides and SOPs with an index (`docs/guide/` by default).
+- **Manual:** one multi-role manual as `manual.md`, packaged as `.docx` and `.pdf` when the `docx` and `pdf` skills are present.
+
+Earlier modes are the first source, the code is the judge: the PRD gives audience and problem, `03-user-journey.md` gives roles, menu paths and the five states (which become Expected result lines and Troubleshooting rows), `DESIGN.md` gives tokens, `02-decisions.md` gives trade-offs, and the latest audit report gives known issues. Anything they say that the code contradicts or does not show is corrected or marked `UNVERIFIED`, never copied.
+
+| Batch | Goal | Skills |
+|---|---|---|
+| D1 Ground | README: positioning notes and a factual skeleton. Guides or manual: roles from code, surfaces per role, Diataxis topic map. Writes only the ledger and the positioning notes. | `product-marketing` (README) |
+| D2 Draft | README in the chosen vibe, or pages from the topic map with visual slots and capture scripts | `copywriting` + `cro` (README), `webapp-testing` (capture scripts) |
+| D3 Render and fact-check | Render captures, verify every asset, fact-check every claim against the code, resolve `TODO(verify)` and `UNVERIFIED` | `dx-fact-check`, `webapp-testing` |
+| D4 Polish and package | Prose-only polish, then packaging (README, `index.md`, or `manual.md` plus `.docx` and `.pdf`) | `stop-slop`, `copy-editing`, `docx`, `pdf` |
+
 ## Checkpoints, gate, and wrap-up (every mode)
 
 **Load:** `references/gate-and-wrap-up.md` at the end of each batch.
 
 - **End of every batch:** run the rules scan, update the ledger, commit the batch, and ask before pushing. Then tell the user: "Batch <id> is committed. Run `/clear`, then `/project-studio resume` to start Batch <next>." On `resume`, read the ledger section first and continue from the next open batch.
 - **Final batch of a UI mode:** the release gate (`tsc --noEmit`, lint, tests, build, or the stack's equivalents) must pass with real output shown. Offer the built-in `/code-review` on the branch diff before the final commit.
+- **`audit` and `docs`:** no release gate, since neither changes the app. `audit` runs the gate commands as evidence and reports their results as findings. `docs` ends with the asset check and the fact-check summary from `docs.md`.
 - **Wrap-up**, per the project's CLAUDE.md: update `04-current-sprint.md`, `02-decisions.md`, `01-architecture.md`, then run `code-review-graph build` and `graphify update .` once, at the very end, never during active work.
 
 ## Finish
 
 Give the user a short report:
 
-- Mode, track (UI modes), and stack applied
+- Mode, track (UI modes) or deliverable (`docs`), and stack applied
+- `audit`: finding counts by severity and area, the report path, and the suggested order of fixing modes
+- `docs`: claims corrected or removed in the fact-check, `TODO(capture)` slots with their render commands, acknowledged `UNVERIFIED` items
 - Companion skills used vs. fallbacks
 - Files created or changed, grouped by batch, with commit hashes
 - Gate results (each command and its pass/fail output), screenshot paths
