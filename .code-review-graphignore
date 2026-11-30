@@ -1,0 +1,23 @@
+node_modules/
+dist/
+build/
+.git/
+.worktrees/
+graphify-out/
+.code-review-graph/
+.superpowers/
+.audit/
+__pycache__/
+
+# Secrets
+.env
+.env*
+
+# Binary and media files
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.mp4
+*.pdf

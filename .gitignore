@@ -12,3 +12,13 @@ __pycache__/
 # OS junk
 .DS_Store
 Thumbs.db
+
+# Knowledge graph outputs
+graphify-out/
+.code-review-graph/
+
+# Git worktrees
+.worktrees/
+
+# Local MCP config written by code-review-graph install (machine-specific)
+.mcp.json

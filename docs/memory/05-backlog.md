@@ -1,4 +1,4 @@
-# project-studio roadmap
+# project-studio backlog and roadmap
 
 **Updated:** 2026-12-01 00:26:44
 
