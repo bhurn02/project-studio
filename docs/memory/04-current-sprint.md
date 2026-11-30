@@ -14,14 +14,13 @@
 
 ## Next steps (in order)
 
-1. Push this `docs/memory/` and `CLAUDE.md` commit (owner approval).
-2. Launch prep, from `.claude/launch/launch-plan.md` section 4:
+1. Launch prep, from `.claude/launch/launch-plan.md` section 4:
    - GitHub Release v1.0.2 (notes drafted in the plan, section 7)
    - 1280x640 social preview image
    - Run `scripts/viewport_audit.py` once on a small sample app, so the README's audit claim rests on a real run
    - Enable GitHub Discussions; one issue per roadmap item; pin the repo on the owner's profile
-3. Quiet launch (plan section 6): awesome-list and directory PRs, one Reddit post, then Threads, an Instagram carousel and Facebook groups. Every post is a draft until the owner approves it word for word.
-4. Owner decision: commit the newly installed `launch`, `directory-submissions` and `social` skills in the owner's personal skills repo, or leave them untracked.
+2. Quiet launch (plan section 6): awesome-list and directory PRs, one Reddit post, then Threads, an Instagram carousel and Facebook groups. Every post is a draft until the owner approves it word for word.
+3. Owner decision: commit the newly installed `launch`, `directory-submissions` and `social` skills in the owner's personal skills repo, or leave them untracked.
 
 ## Owner context
 
