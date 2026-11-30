@@ -1,6 +1,10 @@
 # project-studio
 
-An open `SKILL.md` orchestrator for the whole project lifecycle. Your coding agent starts a project from a PRD, user journey and ADRs, maps menus and flows, builds the first UI, then redesigns or refines it in checkpointed batches. Any run resumes after a context reset, and two bundled scripts verify the design rules.
+**Start with an idea, and your coding agent plans, designs and builds the first version with you.** The `new-project` mode brainstorms the idea one question at a time, then writes the PRD, user journey and decision records before any code, so you don't need to know how to write them.
+
+**If you're a developer, this is the part nobody taught you:** requirements, user flows, wireframes, a design system and documentation, brought in at any point in a project, whether it's a new build, an enhancement or a review of what you already have.
+
+Your agent inspects the repo, proposes one of five modes, asks before it writes a file, and works in checkpointed batches you can resume after a context reset.
 
 ```bash
 npx skills add bhurn02/project-studio -g
@@ -11,13 +15,17 @@ Then type `/project-studio` in your agent, or ask it to "use project-studio" on 
 [![check](https://github.com/bhurn02/project-studio/actions/workflows/check.yml/badge.svg)](https://github.com/bhurn02/project-studio/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-## Why
+## Why I built this
 
-Ask an agent to "build the dashboard" and it writes code before anyone has agreed who the users are. Menus end up mirroring database tables. A redesign quietly breaks navigation, and a polish pass moves the layout. After a context reset the agent no longer knows which step it was on, and the result looks like every other generated app: Tailwind from a CDN, Google Fonts links, a purple gradient hero, em dashes in the copy.
+I could always write the code. What I never learned properly was everything around it: a PRD before the first commit, navigation that follows how people work instead of how the tables are named, a first UI that doesn't look generated, and decision records that stay current after week two. I suspect a lot of developers are in the same spot.
 
-project-studio gives each stage of that work its own mode, gates and checks:
+On a recent project I closed those gaps by stacking skills in a fixed order, batch after batch, with memory files to carry context between sessions. That project ended up with 41 architecture decision records, 18 product, spec and design documents, and a UI rebuilt in four batches. Partway through I noticed I was orchestrating the same chain every time, so I packaged it as one skill.
 
-| Stage | Without it | With project-studio |
+Its first real run rebuilt the UI of a legacy Laravel 7 app at work in four checkpointed batches (design system, motion, dialogs and undo, wording and accessibility), resumed across sessions, and fixed three bugs it found on the way.
+
+Each stage of a project gets its own mode, gates and checks:
+
+| Stage | The gap | With project-studio |
 |---|---|---|
 | Start (`new-project`) | Code starts before scope is agreed | A PRD, user journey, delivery plan and ADRs, each approved at a gate, then an ICM memory scaffold and graph tooling |
 | Structure (`ux-flow`) | Menus mirror tables, flows take too many clicks | Role-based menu trees, shell and container choices, transitions, and wireframes with five states per screen, all before any styling |
@@ -162,6 +170,19 @@ project-studio calls other skills at fixed points in each chain. **None is requi
 | code-review-graph (CLI) | Optional | new-project N4, wrap-up | `uv tool install code-review-graph` |
 
 `ui-ux-pro-max` is excluded from every chain on purpose: it steers designs toward its preset styles, and project-studio leaves the visual direction to `frontend-design` so each project gets its own look.
+
+## Roadmap
+
+These are planned, not shipped. The goal is one skill that covers a project from the first idea to the public release.
+
+| Planned | What it adds |
+|---|---|
+| Docs phase | README and user-manual batches, folding in my `readme-studio` and `manual-studio` skills |
+| `backend` mode | Domain modeling, API contracts, layering and tests, guided by SOLID, DRY, KISS, YAGNI and separation of concerns, with the same intake, batches and ADRs as the UI modes |
+| `launch` mode | Positioning from what the repo proves, release notes, directory submissions and launch posts, each a draft until you approve it |
+| `audit` mode | A findings-only review of an existing app's structure, flows, UI and docs, with no changes made |
+
+Watch the repo for releases, or open an issue to say which one you'd use first.
 
 ## Requirements
 
