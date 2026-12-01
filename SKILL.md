@@ -1,19 +1,19 @@
 ---
 name: project-studio
-description: Question-first studio that brings product, UX, design and documentation practice to a project at any stage. Inspects the repo, proposes a mode, and asks before writing. Start: `new-project` drafts the PRD, user journey and ADRs, then scaffolds CLAUDE.md, ICM memory and graph tooling. Plan: `ux-flow` maps roles to menus, screens, containers, transitions and wireframes with five states. Build: `baseline-ui` builds the first UI and design system from the docs. Rework: `redesign` gives screens a new look or structure; `refine` polishes without layout changes. Review: `audit` reports findings on structure, flows, UI, accessibility and docs, changing nothing. Document: `docs` writes a README, user guides, SOPs or a manual, verified against the code. Use to start or scaffold a project, plan navigation or wireframes, build, redesign or polish a UI, audit an app, or document it.
+description: Question-first studio that brings product, UX, design and documentation practice to a project at any stage. Inspects the repo, proposes a mode, and asks before writing. Start: `new-project` drafts the PRD, user journey and ADRs, then scaffolds CLAUDE.md, ICM memory and graph tooling. Plan: `ux-flow` maps roles to menus, screens, containers, transitions and wireframes with five states. Build: `baseline-ui` builds the first UI and design system from the docs; `backend` builds or untangles a backend into ports and adapters. Rework: `redesign` gives screens a new look or structure; `refine` polishes without layout changes. Review: `audit` reports findings on structure, flows, UI, accessibility and docs, changing nothing. Document: `docs` writes a README, user guides, SOPs or a manual, verified against the code. Use to start or scaffold a project, plan navigation or wireframes, build, redesign or polish a UI, untangle a backend, audit an app, or document it.
 ---
 
 # project-studio
 
-Start a project with a documented, memory-driven setup (PRD, user journey, ADRs, ICM memory files, graph tooling), build or rework its UI with stacked skill chains, review it without changing it, and document it from what the code proves. The workflow is an **Intake gate** (inspect, detect the mode, ask) followed by **one mode**, run in batches with checkpoints between them. Do not skip the intake, reorder batches, or write a file before the intake answers come back.
+Start a project with a documented, memory-driven setup (PRD, user journey, ADRs, ICM memory files, graph tooling), build or rework its UI with stacked skill chains, design or untangle its backend around ports and adapters, review it without changing it, and document it from what the code proves. The workflow is an **Intake gate** (inspect, detect the mode, ask) followed by **one mode**, run in batches with checkpoints between them. Do not skip the intake, reorder batches, or write a file before the intake answers come back.
 
-Modes by lifecycle stage: **Start** `new-project` · **Plan** `ux-flow` · **Build** `baseline-ui` · **Rework** `redesign`, `refine` · **Review** `audit` · **Document** `docs`.
+Modes by lifecycle stage: **Start** `new-project` · **Plan** `ux-flow` · **Build** `baseline-ui`, `backend` · **Rework** `redesign`, `refine` · **Review** `audit` · **Document** `docs`.
 
 ## Scope
 
-In scope: new projects (PRD, user journey, ADRs, ICM scaffolding, graph tooling), user journeys and low-fidelity wireframes for new or existing apps, a first UI and design system built from existing docs, redesigns of existing screens, refinement passes, findings-only audits of an existing app, and README, user guide, SOP and manual writing verified against the code.
+In scope: new projects (PRD, user journey, ADRs, ICM scaffolding, graph tooling), user journeys and low-fidelity wireframes for new or existing apps, a first UI and design system built from existing docs, a backend built or untangled into ports and adapters (domain model, use-case contracts, principles record, layer rules), redesigns of existing screens, refinement passes, findings-only audits of an existing app, and README, user guide, SOP and manual writing verified against the code.
 
-Each mode reads what earlier modes wrote when it exists: the PRD, `03-user-journey.md`, `DESIGN.md`, `docs/memory/02-decisions.md` and the latest audit report. Treat those as inputs, never as something to regenerate.
+Each mode reads what earlier modes wrote when it exists: the PRD, `03-user-journey.md`, `04-domain-model.md`, `05-api-contracts.md`, `DESIGN.md`, `docs/memory/02-decisions.md` and the latest audit report. Treat those as inputs, never as something to regenerate.
 
 **`ui-ux-pro-max` is deliberately excluded from every chain in this skill.** It pulls designs toward its catalog of preset styles and palettes. `frontend-design` sets the visual direction here so each project gets its own look. Do not add it back to a chain, and do not load it as a fallback.
 
@@ -26,8 +26,10 @@ Each mode reads what earlier modes wrote when it exists: the PRD, `03-user-journ
 - `references/ui-chains.md`: Modes 2 to 4 batch tables, impeccable init check, smoke check.
 - `references/audit.md`: Mode 6 audit areas, finding format and severity, report template, write boundary.
 - `references/docs.md`: Mode 7 README vibes, Diataxis topic map, SOP layout, visual capture, fact-check checklist, packaging.
+- `references/backend.md`: Mode 8 tracks, principles record, depth, shape by stack, S0 assessment, slice loop, contract suites, gate.
 - `references/gate-and-wrap-up.md`: rules scan, checkpoint and resume, final gate, wrap-up.
 - `scripts/viewport_audit.py`: 3-viewport Playwright audit (header overlap, collisions, clipping, horizontal scroll, dashes, cool-hue gradients, CDN requests, page errors).
+- `scripts/layer_check.py`: `backend` gate; fails when business rules import the UI, framework or a database client, or UI code reaches the database, per the project's `.layers.json` (`--init nextjs|laravel|dotnet` writes a starter).
 - `scripts/rules_scan.py`: cross-platform rules scan (em and en dashes, CDN links, cool-hue gradients, leftover placeholders) on changed or named files; `--self` checks this skill's own package.
 
 **Python on Linux and macOS:** where a command says `python`, use `python3` if `python` is not on PATH.
@@ -62,11 +64,12 @@ Before claiming any batch is done, scan every file you changed for U+2014, U+201
    - UI exists and the user wants polish without layout changes: `refine`.
    - The user wants to know what is wrong, or wants a review before choosing what to change: `audit`.
    - The user wants a README, user guide, SOPs, help docs or a manual: `docs`.
+   - The user wants domain, API or database work, a backend that survives a UI or database change, or the inspection finds SQL or database clients in controllers, views or components: `backend` (New when there is no backend yet, Untangle when there is).
 3. **Ask the mode's intake questions** from `intake.md` (at most four per round, with a recommended option first), and wait. Use the AskUserQuestion tool when available. Never ask what the repo already answers; state the inference and ask the user to confirm it.
 4. **Discover companion skills**, existence only, in this order (first match wins): `.claude/skills/<name>/`, `.cursor/skills/<name>/`, `~/.claude/skills/<name>/`, `~/.cursor/skills/<name>/`, `~/.agents/skills/<name>/`. Accept a plugin skill with the same base name (for example `frontend-design:frontend-design`). Tell the user in one line which were found and which batches will use the inline fallbacks in "Missing companion skills" below.
-5. **Write the ledger section** to `docs/memory/04-current-sprint.md` (in `new-project`, after the scaffold batch creates it; until then hold the answers in the conversation). Other modes in a project without that file: ask before creating it with only the ledger section (`intake.md`, "No ledger file yet").
+5. **Write the ledger section** to `docs/memory/04-current-sprint.md` (in `new-project`, after the scaffold batch creates it; until then hold the answers in the conversation). Other modes in a project without that file: ask before creating it with only the ledger section (`intake.md`, "No ledger file yet"). When the section already holds an unfinished run of another mode, ask to finish or park it first (`intake.md`, "Ledger already has a run").
 
-Companions: `brainstorming`, `writing-plans`, `using-git-worktrees`, `graphify`, `frontend-design`, `baseline-ui`, `copywriting`, `copy-editing`, `cro`, `impeccable`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata`, `web-design-guidelines`, `webapp-testing`, `systematic-debugging`, `verification-before-completion`, `product-marketing`, `dx-fact-check`, `stop-slop`, `docx`, `pdf`, and the built-in `code-review`.
+Companions: `brainstorming`, `writing-plans`, `using-git-worktrees`, `graphify`, `frontend-design`, `baseline-ui`, `copywriting`, `copy-editing`, `cro`, `impeccable`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata`, `web-design-guidelines`, `webapp-testing`, `systematic-debugging`, `verification-before-completion`, `product-marketing`, `dx-fact-check`, `stop-slop`, `docx`, `pdf`, the `backend` chain (`hexagonal-architecture`, `clean-architecture`, `domain-driven-design`, `api-and-interface-design`, `working-with-legacy-code`, `tdd`, `laravel-patterns`, `dotnet-backend-patterns`, `database-schema-designer`, `db-normalization`, `supabase`, `supabase-postgres-best-practices`, `explore-codebase`, `refactor-safely`, `review-changes`), and the built-in `code-review` and `security-review`.
 
 ## Missing companion skills (fallback rule)
 
@@ -92,6 +95,15 @@ Every companion is optional. When a batch reaches a companion that step 4 did no
 | `product-marketing` | Build the positioning notes from the repo's own docs as `docs.md` D1 describes; ask only about gaps. |
 | `dx-fact-check` | Run the fact-check checklist in `docs.md` by hand; delete any claim the files do not prove. |
 | `stop-slop` | Apply the polish rules in `docs.md` D4. |
+| `hexagonal-architecture` | Section 5 of `backend.md`: ports owned by the core, adapters at the edge, one composition root, a contract suite per port. |
+| `clean-architecture` | Apply the dependency rule and rate slices with the S0 rubric in `backend.md`. |
+| `domain-driven-design` | Glossary in the users' words, entities vs value objects, one aggregate per consistency boundary. |
+| `api-and-interface-design` | The contract template in `backend.md`: one error shape, validation at the boundary, add rather than change. |
+| `working-with-legacy-code`, `tdd` | Characterization test first, find the seam, break one dependency at a time; then red, green, refactor per use case. |
+| `laravel-patterns`, `dotnet-backend-patterns` | The stack sections in `backend.md`, within the project's language version. |
+| `database-schema-designer`, `db-normalization` | Normalize to 3NF unless an ADR says why not; index foreign keys and filter columns. |
+| `supabase`, `supabase-postgres-best-practices` | RLS on every table, no service-role key in client code, typed rows mapped to core types in the adapter. |
+| `explore-codebase`, `refactor-safely`, `review-changes` | `graphify query` and targeted reads; callers from a text search. |
 | `docx`, `pdf` | Keep `manual.md` as the deliverable and give one conversion command for a converter that is installed here (check first), or say none is. |
 
 ## Mode 1: `new-project`
@@ -202,12 +214,31 @@ Earlier modes are the first source, the code is the judge: the PRD gives audienc
 | D3 Render and fact-check | Render captures, verify every asset, fact-check every claim against the code, resolve `TODO(verify)` and `UNVERIFIED` | `dx-fact-check`, `webapp-testing` |
 | D4 Polish and package | Prose-only polish, then packaging (README, `index.md`, or `manual.md` plus `.docx` and `.pdf`) | `stop-slop`, `copy-editing`, `docx`, `pdf` |
 
+## Mode 8: `backend` (domain, contracts, ports and adapters)
+
+**Load:** `references/backend.md`.
+
+A backend whose business rules survive a front-end redesign and a database change (for example Supabase to MSSQL), and a project that explains its own structure later. Rules sit in the middle and import nothing from the UI, the framework or a database client; the UI calls in through use cases; the database, auth, storage and email plug in through ports the core owns. Permissions are checked in use cases (on Supabase, RLS stays on as a second lock). The mode is opinionated about **recording** each structural decision: it writes a principles record into `docs/memory/03-rules.md` (each principle in one plain sentence, where it applies, how it is checked) and ADRs with their costs, so the choices outlive the habits of the person who made them. Inputs are the PRD, `03-user-journey.md`, decisions and the latest audit report (D-014); the code settles disagreements. Depth is **Light** (use cases and ports) or **Full** (adds entities, value objects, aggregates), proposed in S1 from the evidence.
+
+The intake fixes the **track**:
+
+- **New:** no backend yet, or adding an adapter to existing ports (a database or provider swap).
+- **Untangle:** an existing backend, changed one slice at a time. A slice moves only after characterization tests pin its current behavior; a failure reverts that slice. S0 is read-only, like `audit`.
+
+| Batch | Goal | Skills |
+|---|---|---|
+| S0 Assess (Untangle only) | Map and rate each slice (Safe, Careful, Leave) with evidence, blast radius and test coverage; the user picks the slices. Writes only the report and the ledger | `explore-codebase`, `refactor-safely` (read-only), `clean-architecture`, `working-with-legacy-code` |
+| S1 Model and contracts | `04-domain-model.md`, `05-api-contracts.md`, the principles record and ADRs, from the earlier modes' documents. **Approval gate** before any code | `domain-driven-design`, `clean-architecture`, `api-and-interface-design`, `database-schema-designer`, `db-normalization` |
+| S2 Build (New) or S2.n Slice (Untangle) | Ports, use cases test first, a contract suite per port run against every adapter, composition root, inbound wiring, `.layers.json`. Untangle: one slice per batch, pinned, moved, re-run | `hexagonal-architecture`, `tdd`, `working-with-legacy-code`, `laravel-patterns` or `dotnet-backend-patterns` or `supabase` + `supabase-postgres-best-practices` |
+| S3 Gate | Release gate, `layer_check.py` clean, contract suites green, `/code-review` and `/security-review` offered | `review-changes`, `systematic-debugging`, `verification-before-completion` |
+
 ## Checkpoints, gate, and wrap-up (every mode)
 
 **Load:** `references/gate-and-wrap-up.md` at the end of each batch.
 
 - **End of every batch:** run the rules scan, update the ledger, commit the batch, and ask before pushing. Then tell the user: "Batch <id> is committed. Run `/clear`, then `/project-studio resume` to start Batch <next>." On `resume`, read the ledger section first and continue from the next open batch.
 - **Final batch of a UI mode:** the release gate (`tsc --noEmit`, lint, tests, build, or the stack's equivalents) must pass with real output shown. Offer the built-in `/code-review` on the branch diff before the final commit.
+- **Final batch of `backend` (S3):** the same release gate, plus `scripts/layer_check.py` clean and every port's contract suite green against every adapter.
 - **`audit` and `docs`:** no release gate, since neither changes the app. `audit` runs the gate commands as evidence and reports their results as findings. `docs` ends with the asset check and the fact-check summary from `docs.md`.
 - **Wrap-up**, per the project's CLAUDE.md: update `04-current-sprint.md`, `02-decisions.md`, `01-architecture.md`, then run `code-review-graph build` and `graphify update .` once, at the very end, never during active work.
 
@@ -215,9 +246,10 @@ Earlier modes are the first source, the code is the judge: the PRD gives audienc
 
 Give the user a short report:
 
-- Mode, track (UI modes) or deliverable (`docs`), and stack applied
+- Mode, track (UI modes and `backend`) or deliverable (`docs`), and stack applied
 - `audit`: finding counts by severity and area, the report path, and the suggested order of fixing modes
 - `docs`: claims corrected or removed in the fact-check, `TODO(capture)` slots with their render commands, acknowledged `UNVERIFIED` items
+- `backend`: track and depth, use cases and ports built, adapters and their contract-suite results, slices done, reverted or left (Untangle), the principles record and ADRs written, `layer_check.py` output
 - Companion skills used vs. fallbacks
 - Files created or changed, grouped by batch, with commit hashes
 - Gate results (each command and its pass/fail output), screenshot paths

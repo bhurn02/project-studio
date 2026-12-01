@@ -37,7 +37,7 @@ Read the active project memory and specification files before modifying code:
 ## Engineering & Architectural Guardrails
 - Strictly follow `docs/memory/03-rules.md` before generating any code.
 <!-- stack: nextjs-supabase -->
-- Enforce Supabase Row-Level Security on every table, typed queries through the Supabase client, and server-side authorization checks in Server Actions and Route Handlers.
+- Server Actions and Route Handlers call use cases; only adapters use the Supabase client, and pages and components never import it. Permission checks live in the use cases, and Supabase Row-Level Security stays on every table as a second lock.
 <!-- stack: php-mssql -->
 - Parameterized queries only (`pdo_sqlsrv` prepared statements). No string-concatenated SQL.
 <!-- stack: dotnet -->

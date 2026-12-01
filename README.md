@@ -4,7 +4,7 @@
 
 **If you're a developer, this is the part nobody taught you:** requirements, user flows, wireframes, a design system and documentation, brought in at any point in a project, whether it's a new build, an enhancement or a review of what you already have.
 
-Your agent inspects the repo, proposes one of seven modes, asks before it writes a file, and works in checkpointed batches you can resume after a context reset.
+Your agent inspects the repo, proposes one of eight modes, asks before it writes a file, and works in checkpointed batches you can resume after a context reset.
 
 ```bash
 npx skills add bhurn02/project-studio -g
@@ -30,16 +30,17 @@ Each stage of a project gets its own mode, gates and checks:
 | Start (`new-project`) | Code starts before scope is agreed | A PRD, user journey, delivery plan and ADRs, each approved at a gate, then an ICM memory scaffold and graph tooling |
 | Structure (`ux-flow`) | Menus mirror tables, flows take too many clicks | Role-based menu trees, shell and container choices, transitions, and wireframes with five states per screen, all before any styling |
 | First UI (`baseline-ui`) | The first screens look like a template | A named visual direction, a design system recorded in `DESIGN.md`, and routes built from the user journey |
+| Backend (`backend`) | Queries and rules end up in controllers and pages, so a redesign or a database change means a rewrite | A domain model, use-case contracts and ports and adapters, with a written principles record and ADRs; existing backends are untangled one test-pinned slice at a time |
 | Rework (`redesign`) | A new look breaks navigation, or a navigation fix forces a new look | A new-world variant for a fresh look, or the Structure-only track: rebuilt menus, containers and states that keep the current look |
 | Polish (`refine`) | Polish drifts into layout changes | Layout, section order and navigation stay fixed; anything structural is stopped and offered as a `redesign` |
 | Review (`audit`) | You inherit an app and don't know which problem to fix first | A findings-only report with evidence, a severity and the mode that fixes each finding, in a suggested order; no file outside the report is touched |
 | Document (`docs`) | Docs drift from the code, or never get written | A README in one of four styles, or user guides, SOPs and a manual, with every command, label, role and screenshot checked against the code |
 | Continuity | Context is lost after `/clear` | A ledger in `docs/memory/04-current-sprint.md` records mode, answers and batch status; `/project-studio resume` picks up at the next open batch |
-| Verification | Style rules live in your head | `scripts/rules_scan.py` fails a checkpoint on CDN links, banned gradients and dashes; `scripts/viewport_audit.py` fails the final batch on header overlap, text collisions, clipped text and horizontal scroll |
+| Verification | Style rules live in your head | `scripts/rules_scan.py` fails a checkpoint on CDN links, banned gradients and dashes; `scripts/viewport_audit.py` fails the final batch on header overlap, text collisions, clipped text and horizontal scroll; `scripts/layer_check.py` fails a `backend` gate when business rules import the UI, framework or database |
 
 ## Works with your agent
 
-project-studio is plain Markdown plus two Python scripts, packaged in the Agent Skills `SKILL.md` format. Agents that support that format can load it, including Claude Code, Cursor, Codex CLI, Windsurf, OpenCode and GitHub Copilot, as well as any setup that reads a shared `.agents/skills` folder.
+project-studio is plain Markdown plus three Python scripts, packaged in the Agent Skills `SKILL.md` format. Agents that support that format can load it, including Claude Code, Cursor, Codex CLI, Windsurf, OpenCode and GitHub Copilot, as well as any setup that reads a shared `.agents/skills` folder.
 
 `npx skills add` detects the agents on your machine and installs into each one's skills folder; pass `-a <agent>` to choose. The common user-level folders:
 
@@ -84,19 +85,20 @@ The instructions are written against Claude Code's tools (`AskUserQuestion`, `/c
    /project-studio resume
    ```
 
-## The seven modes
+## The eight modes
 
 | Mode | Use it when | What you get |
 |---|---|---|
 | `new-project` | The repo is empty or has no docs | `docs/<slug>/01-prd.md`, `03-user-journey.md`, `02-delivery-plan.md`, ADRs, `CLAUDE.md` with ICM memory, `docs/memory/01` to `05`, ignore files, graphify and code-review-graph set up |
 | `ux-flow` | Menus are cluttered, flows take too many clicks, or you want wireframes before styling | Role-based menu trees, shell and container choices, Mermaid transitions, ASCII wireframes with five states per screen (Populated, Loading, Empty, Inline Error, Permission-Restricted) |
 | `baseline-ui` | Product docs exist but the UI does not | A first UI and design system, Public / Marketing or App / Admin track |
+| `backend` | You want a backend that survives a front-end redesign or a database change, or an existing one has queries and rules tangled into controllers and pages | New track: `04-domain-model.md`, `05-api-contracts.md`, a principles record in `03-rules.md`, ADRs, then ports, use cases, adapters and a contract suite per port, approved before any code. Untangle track: a read-only assessment that rates each slice Safe, Careful or Leave, then one slice per batch, pinned by characterization tests before it moves. Both end with `.layers.json` enforced by `layer_check.py` |
 | `redesign` | Screens exist and need a new look, or a new structure that keeps the current look | New world: rebuilt screens in a fresh visual direction. Structure only: menus, shells, containers and states rebuilt from a confirmed user journey, current look kept. Both with before/after screenshots at three viewports |
 | `refine` | Screens exist and need polish without layout changes | Spacing, type, contrast, motion, copy and missing states fixed in place |
 | `audit` | You want to know what is wrong before changing anything | `docs/audit/<date>-audit.md`: findings on structure and flows, UI rules, accessibility and motion, and docs, each with evidence, severity and the mode that fixes it; viewport screenshots and gate results |
 | `docs` | The project needs a README, user guides, SOPs or a manual | A README in a chosen style (visual, minimal, recruiter-friendly, design system), or role-based guides and SOPs with an index, or a manual packaged as `.docx` and `.pdf`; Playwright and VHS screenshots rendered from scripts; a fact-check of every claim against the code |
 
-`new-project` runs `ux-flow` after the PRD is locked, so the delivery plan is built from a confirmed screen inventory. A brownfield `ux-flow` hands off to `redesign` (Structure only by default), `refine` or `baseline-ui`, depending on what the confirmed blueprint changes. An `audit` report feeds the next mode: `ux-flow` starts from its structure findings and `refine` takes its polish findings as scope. `docs` reads what the other modes wrote (PRD, user journey, `DESIGN.md`, decisions, the audit) and lets the code settle every disagreement.
+`new-project` runs `ux-flow` after the PRD is locked, so the delivery plan is built from a confirmed screen inventory. A brownfield `ux-flow` hands off to `redesign` (Structure only by default), `refine` or `baseline-ui`, depending on what the confirmed blueprint changes. An `audit` report feeds the next mode: `ux-flow` starts from its structure findings and `refine` takes its polish findings as scope. `backend` derives its use cases from the PRD and the journey's screens, and `new-project` offers it before `baseline-ui` so screens are built on real use cases; an audit's backend findings start its Untangle assessment. `docs` reads what the other modes wrote (PRD, user journey, domain model and contracts, `DESIGN.md`, decisions, the audit) and lets the code settle every disagreement.
 
 ## How a run flows
 
@@ -109,21 +111,28 @@ flowchart TD
   M --> UI["baseline-ui, redesign, refine<br/>references/ui-chains.md"]
   M --> AU["audit<br/>references/audit.md"]
   M --> DO["docs<br/>references/docs.md"]
+  M --> BE["backend<br/>references/backend.md"]
   NP -->|after the PRD| UX
+  NP -->|before the UI| BE
+  BE -->|use cases ready| UI
   UX -->|hand off| UI
   AU -->|suggested order| UX
   AU -->|suggested order| UI
+  AU -->|backend findings| BE
   NP --> B["Batch"]
   UX --> B
   UI --> B
   AU --> B
   DO --> B
+  BE --> B
   B --> RS["scripts/rules_scan.py"]
   RS --> C["Checkpoint commit<br/>references/gate-and-wrap-up.md"]
   C --> L[("docs/memory/04-current-sprint.md<br/>ledger in your project")]
   L -->|"/project-studio resume"| B
   C -->|final UI batch| VA["scripts/viewport_audit.py<br/>1440, 834, 390 px"]
   VA --> G["Release gate: types, lint, tests, build"]
+  C -->|final backend batch| LC["scripts/layer_check.py<br/>contract suites"]
+  LC --> G
 ```
 
 ## Checkpoints and resume
@@ -132,7 +141,7 @@ Every batch ends the same way: the rules scan, a ledger update, a commit of that
 
 ## Verification
 
-Two scripts ship with the skill and run on Windows, Linux and macOS.
+Three scripts ship with the skill and run on Windows, Linux and macOS.
 
 **`scripts/rules_scan.py`** runs at every checkpoint (Python 3.8+, standard library only):
 
@@ -143,6 +152,13 @@ python ~/.claude/skills/project-studio/scripts/rules_scan.py --changed
 Adjust the path if your agent installed the skill elsewhere. Use `--since HEAD~1` after a commit, pass file or folder paths directly, or add `--scaffold` to also catch leftover `<placeholder>` text. On Linux and macOS, use `python3` if `python` is not on your PATH.
 
 **`scripts/viewport_audit.py`** runs in the final batch of every UI mode and in the `audit` mode's runtime review. It loads each route at 1440x900, 834x1112 and 390x844 with Playwright, saves first-view and full-page screenshots, and fails on header overlap, text collisions, clipped text, horizontal scroll, em or en dashes, cool-hue gradients, requests to other hosts, and page errors. Run it with `--label before` and `--label after` to compare a redesign or refine.
+
+**`scripts/layer_check.py`** runs in the `backend` gate (Python 3.8+, standard library only). It reads the project's `.layers.json` and fails when files in the core folders import the UI, the web framework or a database client, or when pages and controllers reach the database directly. It reads imports from TypeScript and JavaScript, PHP, C# and Python. `--init nextjs`, `--init laravel` or `--init dotnet` writes a starter rules file, and the project commits it so the boundary stays enforced after the session ends:
+
+```bash
+python ~/.claude/skills/project-studio/scripts/layer_check.py --init nextjs
+python ~/.claude/skills/project-studio/scripts/layer_check.py
+```
 
 ## Rules it enforces
 
@@ -180,6 +196,18 @@ project-studio calls other skills at fixed points in each chain. **None is requi
 | `dx-fact-check` | Optional | docs D3 | none listed; the inline fact-check checklist in `references/docs.md` covers it |
 | `stop-slop` | Optional | docs D4 | `npx skills add hardikpandya/stop-slop -g` |
 | `docx`, `pdf` | Optional | docs D4, Manual only | `npx skills add anthropics/skills -g -s docx`, then the same with `-s pdf` |
+| `hexagonal-architecture` | Optional, recommended | backend S2, S2.n | `npx skills add affaan-m/ecc -g -s hexagonal-architecture` |
+| `clean-architecture` | Optional, recommended | backend S0 (scoring), S1 | `npx skills add wondelai/skills -g -s clean-architecture` |
+| `domain-driven-design` | Optional | backend S1, Full depth | `npx skills add wondelai/skills -g -s domain-driven-design` |
+| `api-and-interface-design` | Optional, recommended | backend S1 (contracts) | `npx skills add addyosmani/agent-skills -g -s api-and-interface-design` |
+| `working-with-legacy-code` | Optional, recommended | backend S0, S2.n (Untangle) | `npx skills add wondelai/skills -g -s working-with-legacy-code` |
+| `tdd` | Optional | backend S2, S2.n | `npx skills add mattpocock/skills -g -s tdd` |
+| `laravel-patterns` | Optional | backend S2 on Laravel | `npx skills add affaan-m/ecc -g -s laravel-patterns` |
+| `dotnet-backend-patterns` | Optional | backend S2 on .NET | `npx skills add wshobson/agents -g -s dotnet-backend-patterns` |
+| `database-schema-designer` | Optional | backend S1 | `npx skills add softaworks/agent-toolkit -g -s database-schema-designer` |
+| `db-normalization` | Optional | backend S1 | none listed; the 3NF fallback in `SKILL.md` covers it |
+| `supabase`, `supabase-postgres-best-practices` | Optional | backend S2 on Supabase | `npx skills add supabase/agent-skills -g -s supabase`, then the same with `-s supabase-postgres-best-practices` |
+| `explore-codebase`, `refactor-safely`, `review-changes` | Optional | backend S0, S3 | bundled with code-review-graph (below) |
 | graphify (CLI) | Optional | new-project N4, wrap-up | `uv tool install graphifyy` |
 | code-review-graph (CLI) | Optional | new-project N4, wrap-up | `uv tool install code-review-graph` |
 
@@ -191,7 +219,6 @@ These are planned, not shipped. The goal is one skill that covers a project from
 
 | Planned | What it adds |
 |---|---|
-| `backend` mode | Domain modeling, API contracts, layering and tests, guided by SOLID, DRY, KISS, YAGNI and separation of concerns, with the same intake, batches and ADRs as the UI modes |
 | `launch` mode | Positioning from what the repo proves, release notes, directory submissions and launch posts, each a draft until you approve it |
 
 Watch the repo for releases, or open an issue to say which one you'd use first.
@@ -200,7 +227,7 @@ Watch the repo for releases, or open an issue to say which one you'd use first.
 
 - An agent that loads `SKILL.md` skills (see [Works with your agent](#works-with-your-agent)).
 - Git.
-- Python 3.8+ for `rules_scan.py` (standard library only).
+- Python 3.8+ for `rules_scan.py` and `layer_check.py` (standard library only).
 - For `viewport_audit.py`: `pip install playwright` and `playwright install chromium`. On a bare Linux host, `playwright install --with-deps chromium` also installs the system libraries.
 
 **Git Bash on Windows:** the audit commands in `references/gate-and-wrap-up.md` need a `MSYS_NO_PATHCONV=1` prefix, or Git Bash rewrites `--route /pricing` into a Windows path. PowerShell, Linux and macOS need no prefix.
@@ -217,12 +244,15 @@ project-studio/
     ui-chains.md               Modes 2 to 4 batch tables, Structure-only variant
     audit.md                   Mode 6 audit areas, finding format, report template
     docs.md                    Mode 7 README vibes, guide and SOP layouts, capture, fact-check
+    backend.md                 Mode 8 tracks, principles record, shape by stack, slice loop, gate
     scaffold-templates.md      CLAUDE.md, Cursor rule, docs/memory files, ignore files
     gate-and-wrap-up.md        rules scan, checkpoint, resume, final gate, wrap-up
   scripts/
     rules_scan.py              cross-platform rules scan and package self-check
     viewport_audit.py          Playwright audit at three viewports
+    layer_check.py             backend layer rules from the project's .layers.json
   docs/demo/page.html          rule-breaking fixture that the CI scan must fail
+  docs/demo/layers/            layer-breaking fixture that the CI layer check must fail
 ```
 
 ## Local development

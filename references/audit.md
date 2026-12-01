@@ -16,7 +16,7 @@ Nothing else. No source, config, style, copy, test or doc edits, including "whil
 
 Ask with AskUserQuestion, at most four, recommended option first:
 
-1. **Areas** (multi-select): structure and flows · UI and visual rules · accessibility and motion · docs and memory. (Recommended: all four.)
+1. **Areas** (multi-select): structure and flows · UI and visual rules · accessibility and motion · docs and memory · backend structure. (Recommended: all five; backend structure only when the project has server code.)
 2. **Routes in scope:** offer the discovered route list grouped by role or route group. (Recommended: every route a primary role uses daily, plus the public landing page.)
 3. **Running the app:** confirm the inferred dev command and port (`npm run dev` on 3000, `php -S localhost:8000 -t public`, `dotnet run`), or "cannot run here" (A2 then covers only what runs without a server and says so in the report).
 4. **Report destination:** **`docs/audit/<date>-audit.md`, committed (Recommended)**, or chat only.
@@ -50,6 +50,20 @@ Run the brownfield extraction in `ux-flow.md` section 8, step 1, and report its 
 - PRD and specs vs. code: features documented but missing, or built but undocumented.
 - `CLAUDE.md`: rules the code visibly breaks.
 
+### Backend structure
+
+Static only. Use the tangle search in `intake.md` (`backend` question script) and the graph, then confirm each hit in the source.
+
+- SQL, a query builder, an ORM call or a database client imported in a controller, view, page, component or Server Action.
+- Business rules (status changes, calculations, approval logic) inside controllers or views instead of a use case.
+- Permissions enforced only in the database (for example RLS with no check in app code) or only in the UI (a hidden button with no server check).
+- The same rule copied in several places; functions or controllers far over the project's usual size (`refactor-safely` large-function finder, read-only).
+- Use cases or controllers with no tests.
+- When `.layers.json` exists: run `python <project-studio-dir>/scripts/layer_check.py` and record each violation.
+- When `docs/memory/03-rules.md` has a `## Backend principles` section: every place the code breaks a listed principle.
+
+Every finding in this area names `backend` (Untangle track) as the fixing mode, except a missing permission check on the server, which is a Critical "code change" fix first.
+
 ## 4. A2: Runtime review
 
 Skip any part the intake ruled out, and say which in the report.
@@ -71,11 +85,11 @@ One row per finding. Merge duplicates: one finding per root cause, with every lo
 
 | Field | Content |
 |---|---|
-| ID | `A-<area letter><number>`: S structure, U UI, X accessibility and motion, D docs (for example `A-S3`) |
+| ID | `A-<area letter><number>`: S structure, U UI, X accessibility and motion, D docs, B backend (for example `A-S3`) |
 | Severity | **Critical:** a role cannot finish a core task, data is exposed to the wrong role, or the gate fails. **Major:** a task is slowed or confusing, a WCAG 2.2 AA failure, a guardrail break (CDN, banned gradient), a docs claim that is false. **Minor:** inconsistency, polish, a missing non-blocking state. |
 | Evidence | `file:line`, a screenshot path, or the command and its output. No finding without evidence. |
 | Basis | The rule, UX law or document it breaks (`ux-flow.md` Miller's Law, `03-user-journey.md` section 3, WCAG 2.4.7, `rules_scan` CDN) |
-| Fix with | The mode that owns the fix: `ux-flow` (structure needs a decision first), `redesign` structure only (menus, containers, transitions), `redesign` new world (the look), `refine` (polish, missing states inside the layout), `docs` (README, guides), or "code change" (a bug outside project-studio's modes) |
+| Fix with | The mode that owns the fix: `ux-flow` (structure needs a decision first), `redesign` structure only (menus, containers, transitions), `redesign` new world (the look), `refine` (polish, missing states inside the layout), `docs` (README, guides), `backend` Untangle (tangled data access, rules or permissions), or "code change" (a bug outside project-studio's modes) |
 
 Code proves structure, not intent. When a finding depends on how users work (a menu that mirrors tables may be what a trained team expects), tag it `[inferred]` and say what it rests on.
 
@@ -111,6 +125,7 @@ Write `docs/audit/<YYYY-MM-DD>-audit.md`:
 ### UI and visual rules
 ### Accessibility and motion
 ### Docs and memory
+### Backend structure
 
 ## Gate results
 
@@ -124,8 +139,8 @@ Write `docs/audit/<YYYY-MM-DD>-audit.md`:
 ## Open questions
 ```
 
-The suggested order follows dependencies: `ux-flow` before `redesign` when the structure needs decisions, `redesign` before `refine`, `docs` last (it documents the fixed app).
+The suggested order follows dependencies: `ux-flow` before `redesign` when the structure needs decisions, `redesign` before `refine`, `backend` Untangle before a `redesign` that rewires the same screens (the screens then call use cases instead of queries), `docs` last (it documents the fixed app).
 
 ## 7. Checkpoint and hand off
 
-Rules scan on the report, ledger rows done, commit only the report and the ledger (`Audit A3: <product> audit report`), ask before pushing. Then offer the first mode in the suggested order. A later run of that mode reads the report as an input: `ux-flow` takes the structure findings as its brownfield audit, and `refine` takes the Minor UI and accessibility findings as its scope.
+Rules scan on the report, ledger rows done, commit only the report and the ledger (`Audit A3: <product> audit report`), ask before pushing. Then offer the first mode in the suggested order. A later run of that mode reads the report as an input: `ux-flow` takes the structure findings as its brownfield audit, `refine` takes the Minor UI and accessibility findings as its scope, and `backend` Untangle takes the backend findings as the starting list for its S0 assessment.

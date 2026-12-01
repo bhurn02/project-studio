@@ -107,3 +107,9 @@ Report the created files, ADR list, tool status (`graphify` node count, `code-re
 > The docs are approved and the scaffold is committed. Start `baseline-ui` now? Pick the first track: Public / Marketing or App / Admin.
 
 On yes, continue at intake step 3 for `baseline-ui` with the PRD and `03-user-journey.md` already read; do not re-ask what Mode 1 settled. The journey answers the "which routes or shells" question.
+
+When the PRD has workflows or data beyond static content (PRD sections 6 and 7), offer `backend` (New track) first, in the same message:
+
+> Recommended first: `backend`, so the screens are built on real use cases instead of "Sample data" mocks. It writes the domain model, the use-case contracts and the backend principles, and asks for approval before building. Start `backend`, or go straight to `baseline-ui`?
+
+`backend` then skips the track and stack questions (Mode 1 settled them) and asks only what must be swappable.

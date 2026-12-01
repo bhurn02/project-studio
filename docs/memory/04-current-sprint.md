@@ -1,6 +1,6 @@
 # project-studio current sprint
 
-**Updated:** 2026-12-01 09:28:54
+**Updated:** 2026-12-01 10:23:56
 **Branch:** main · **Latest release tag:** v1.0.1 (README changes after it are on main only)
 
 ## Done so far
@@ -14,10 +14,14 @@
 
 - 2026-12-01 09:28:54: roadmap items 1 to 3 built (work laptop, not yet released). `SKILL.md` description rewritten by lifecycle stage (882/1023, D-011). New Mode 6 `audit` (`references/audit.md`, batches A1 to A3, findings only, D-013). New Mode 7 `docs` (`references/docs.md`, batches D1 to D4, README vibes, guides, SOPs, manual; workflow bundled from the private readme-studio and manual-studio skills, D-012). Intake, resume batch IDs, wrap-up, `ux-flow.md` and `ui-chains.md` hand-offs, README modes, flow diagram, companion table and roadmap updated. Neither new mode has had a real run yet.
 
+- 2026-12-01 10:23:56: `backend` mode (Mode 8) built on the work laptop, uncommitted, not released. Brainstormed with the owner first; design at `docs/superpowers/specs/2026-12-01-backend-mode-design.md` (owner picked one mode with New and Untangle tracks, D-015 to D-021; owner then asked to complete it without further questions, so the builder check was skipped). New `references/backend.md`, `scripts/layer_check.py` (tested on Next.js, Laravel and .NET fixtures), `docs/demo/layers/` CI fixture, CI step. Edited `SKILL.md` (description clause, Mode 8, companions, fallbacks, gate, finish), `intake.md`, `audit.md` (Backend structure area), `gate-and-wrap-up.md`, `new-project.md` (N5 offers `backend`), `ui-chains.md` (B0), `scaffold-templates.md` (D-021), README. No real run yet.
+
+- 2026-12-01 10:40:01: before first use on an existing project, added D-022 (a ledger with an unfinished run of another mode: finish or park it; `### Parked run` and `### Earlier run`; resume continues the active run, then offers the parked one) and D-023 (`backend` S0 blocks slices while tests can reach a real database, and rates slices in protected areas Leave (protected) unless the owner scopes them). Edited `intake.md` 4a, `gate-and-wrap-up.md` Resume, `SKILL.md` intake step 5, `backend.md` S0 and S2.n.
+
 ## Next steps (in order)
 
-1. **Next session: `backend` mode.** Owner's note on direction: it can be opinionated (SOLID, DRY, KISS, YAGNI, layering), or it can mainly read what the earlier modes produced (PRD, user journey, ADRs, audit report) and derive the domain model and API contracts from them. Settle that in the brainstorming session the backlog calls for, before any design. Description has about 140 characters left for it.
-2. Release the audit and docs modes: a real run of each on a small sample app (also covers the viewport audit item below), then fold them into the v1.0.2 notes or tag v1.1.0, since they add modes. The launch plan's v1.0.2 notes (on the personal laptop) predate them.
+1. **Owner review of `backend`:** check the calls in the design doc section 15 (batch letter S, output paths, Light vs Full proposed in S1, `layer_check.py`, the scaffold rule change D-021), then commit and push (ask first).
+2. Release the audit, docs and backend modes: a real run of each on a small sample app (backend: New on a fresh Next.js + Supabase app with the contract suite on two adapters, Untangle on a small app with SQL in its controllers; also covers the viewport audit item below), then tag v1.1.0, since they add modes. The launch plan's v1.0.2 notes (on the personal laptop) predate them.
 3. Launch prep (owner, tonight, personal laptop), from `.claude/launch/launch-plan.md` section 4:
    - GitHub Release v1.0.2 (notes drafted in the plan, section 7)
    - 1280x640 social preview image

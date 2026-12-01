@@ -48,14 +48,17 @@ The user may say "keep going" instead of clearing. Continue straight into the ne
 
 On `/project-studio resume` (or "continue project-studio"):
 
-1. Read the `## project-studio` section of `docs/memory/04-current-sprint.md`. If it is missing, run the intake again.
-2. Load only the reference the next open batch names. Batch IDs: N1 to N5 (`new-project.md`), U1 and U2 (`ux-flow.md`), B0 to B3, R1 to R3, F1 and F2 (`ui-chains.md`), A1 to A3 (`audit.md`), D1 to D4 (`docs.md`).
+1. Read the `## project-studio` section of `docs/memory/04-current-sprint.md`. If it is missing, run the intake again. The **active run** is the one at the top of the section (its `Mode / track` line and batch table); `### Parked run` and `### Earlier run` subsections below it are history (`intake.md`, "Ledger already has a run"). If the active run is finished and a parked run exists, say so in one line and offer to resume the parked run.
+   - When the user names a different mode with `resume` (for example `/project-studio resume backend`), do not start it from resume: run the intake for that mode, which handles the open run.
+2. Load only the reference the next open batch names. Batch IDs: N1 to N5 (`new-project.md`), U1 and U2 (`ux-flow.md`), B0 to B3, R1 to R3, F1 and F2 (`ui-chains.md`), A1 to A3 (`audit.md`), D1 to D4 (`docs.md`), S0 to S3 including S2a ... and S2.1 ... (`backend.md`).
 3. Restate mode, track, and next batch in one line, and start it. Do not re-ask questions the ledger answers.
 4. **The ledger's batch table is the plan.** Resume never inserts batches into a run that is already under way. A ledger written before `ux-flow` existed (no U1 or U2 rows) continues exactly as recorded. If its mode is `baseline-ui` (App / Admin) or `redesign` and its next batch has not started building yet (B0, B1 or R1), mention in one line that `ux-flow` is available and continue unless the user asks for it. When the run finishes, list `ux-flow` among the suggested next modes if the project has no `03-user-journey.md`.
 
 ## Final batch (Mode 2 B3, Mode 3 R3, Mode 4 F2)
 
 `audit` (A3) and `docs` (D4) do not use this section: they change no app code, so they have no release gate. Their final batches are defined in `audit.md` and `docs.md`; the rules scan, checkpoint and wrap-up below still apply.
+
+`backend` S3 uses steps 4 to 7 below (release gate, `/code-review`, verify, wrap-up) and skips the viewport audit unless S2 rewired screens. It adds `python <project-studio-dir>/scripts/layer_check.py` (must print `layer check: clean`) and the contract suites against every adapter, as `backend.md` section 11 lists.
 
 1. **Viewport audit** with `webapp-testing`'s server helper:
 
@@ -90,5 +93,5 @@ Per the project's `CLAUDE.md` Session Wrap-Up Protocol, in order:
 
 1. `docs/memory/04-current-sprint.md`: completed items with `YYYY-MM-DD HH:mm:ss` timestamps; mark the project-studio ledger done.
 2. `docs/memory/02-decisions.md`: a new ADR for each design or architecture choice made in this run (for example the visual direction from `frontend-design`, a redesign replacing the old world, the B0 sample-data boundary, the shell and navigation taxonomy from `ux-flow`). Update the Decision Index.
-3. `docs/memory/01-architecture.md`: new routes, shells, token files, copy modules, scripts, and a link to `docs/<slug>/03-user-journey.md` when `ux-flow` ran, to the audit report when `audit` ran, and to the guide index or manual when `docs` ran. An `audit` run adds no ADRs (it decides nothing); it adds its suggested fixing order to `05-backlog.md` when that file exists.
+3. `docs/memory/01-architecture.md`: new routes, shells, token files, copy modules, scripts, and a link to `docs/<slug>/03-user-journey.md` when `ux-flow` ran, to the audit report when `audit` ran, to the guide index or manual when `docs` ran, and to `04-domain-model.md`, `05-api-contracts.md`, the backend assessment and `.layers.json` when `backend` ran. An `audit` run adds no ADRs (it decides nothing); it adds its suggested fixing order to `05-backlog.md` when that file exists.
 4. Graphs, once, at the project root: `code-review-graph build`, then `graphify update .`. Never during active work.

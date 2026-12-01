@@ -45,7 +45,7 @@ In Git Bash, apply the `MSYS_NO_PATHCONV=1` note from `gate-and-wrap-up.md`. Wit
 Skip on the Public / Marketing track, or when the shells already exist.
 
 1. Build the route tree and shells from `03-user-journey.md` when present (menu trees per role, shell, screen inventory, containers, transitions), otherwise from the specs: layouts per role, navigation, auth guards (middleware protecting the private shells, public routes open), and the five states per screen (Populated, Loading, Empty with its primary CTA, Inline Error, Permission-Restricted).
-2. Wire real data through the project's existing layers. Where a backend port does not exist yet, use typed mock view-models clearly labeled "Sample data" in the UI.
+2. Wire real data through the project's existing layers. When `backend` ran (`docs/<slug>/05-api-contracts.md` exists), call its use cases through the composition root, never a database client from a page or component. Where a backend port does not exist yet, use typed mock view-models clearly labeled "Sample data" in the UI, shaped like the contract's output so `backend` S2 can swap them in.
 3. Plain, unstyled-but-tidy Tailwind: system font stack, one neutral palette, no visual direction yet. That decision belongs to B1.
 4. Gate: types, lint, and tests pass. Checkpoint.
 

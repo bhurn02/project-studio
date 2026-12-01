@@ -48,6 +48,8 @@ Report what you found as a short table, then propose one mode:
 | Existing app, user says "review", "audit", "what's wrong", "health check", "before we change anything", or cannot say which fix comes first | `audit` |
 | User asks for a README, user guide, help docs, SOPs, a runbook, an admin guide or a manual | `docs` |
 | UI changes the user wants are unclear and the app is large or inherited | `audit` first, then the mode its report recommends |
+| User says "backend", "API", "domain model", "database", "switch database", "spaghetti", "business logic everywhere", "decouple", or asks for a backend that survives a redesign | `backend` (New track) |
+| Inspection finds SQL, `DB::`, an ORM call or a database client import in controllers, views, pages or components, or an audit finding names `backend` | `backend` (Untangle track) |
 
 `impeccable` counts as initialized only when `PRODUCT.md` exists and contains `<!-- impeccable:product-schema`. A `DESIGN.md` alone does not count. Record the result in the ledger; the UI modes use it to decide whether to run `impeccable init`.
 
@@ -65,6 +67,7 @@ Ask with the AskUserQuestion tool when available (at most four questions per cal
 > 5. `ux-flow`: menus, screen transitions, containers and low-fidelity wireframes, before any styling
 > 6. `audit`: findings-only review of structure, flows, UI, accessibility and docs; changes nothing
 > 7. `docs`: a README, user guides and SOPs, or a manual, verified against the code
+> 8. `backend`: domain model, use-case contracts and ports and adapters for a new backend, or an existing backend untangled one slice at a time
 
 The AskUserQuestion tool takes at most four options. Offer the proposed mode first, then the three most plausible others; the user can still name any other mode through "Other".
 
@@ -119,6 +122,16 @@ The four questions in `audit.md` section 2: areas, routes in scope, how to run t
 
 The questions in `docs.md` section 1: deliverable, then the README vibe, or roles, output folder, deployment profile and visual aids for Guides and Manual. If the request already names the deliverable or the vibe, state it and confirm instead of asking.
 
+### `backend`
+
+The four questions in `backend.md` section 2: track, stack and language version, what must be swappable, and the S0 scope for Untangle. State the track and stack the inspection points to and ask for confirmation.
+
+To spot tangles during inspection (read only, cap at 20 lines):
+
+```bash
+grep -rlnE "DB::|->query\(|sqlsrv_|new PDO|@supabase/supabase-js|createClient\(|SqlConnection|DbContext" --include=*.{php,ts,tsx,js,jsx,cs} app/Http resources/views src/app src/components src/pages pages Controllers Pages Views 2>/dev/null | head -20
+```
+
 ## 4. No ledger file yet (any mode except `new-project`)
 
 If `docs/memory/04-current-sprint.md` does not exist (a project without `docs/`, or one never scaffolded by this skill), ask once:
@@ -127,6 +140,18 @@ If `docs/memory/04-current-sprint.md` does not exist (a project without `docs/`,
 
 - **Yes:** create `docs/memory/04-current-sprint.md` containing a title line and the ledger section only. Do not create the other memory files; that is `new-project` scaffolding.
 - **No:** keep the ledger in the conversation, stay in one session through the mode's last batch, and do not suggest `/clear` at checkpoints. Say once that `resume` will not work for this run.
+
+## 4a. Ledger already has a run
+
+When `docs/memory/04-current-sprint.md` already has a `## project-studio` section and the user asks for a mode, check its batch table before writing anything.
+
+- **Same mode, open rows:** that is a resume. Follow "Resume" in `gate-and-wrap-up.md`.
+- **Different mode, open rows:** ask once, recommended option first:
+  > The ledger has an unfinished `<mode>` run (next: <batch>). 1. Finish it first, then start `<new mode>` (Recommended when the open batch is the run's last). 2. Park it and start `<new mode>` now; resume brings it back when `<new mode>` is done.
+  - **Park:** move the existing run's lines and table, unchanged, under `### Parked run: <mode> (parked YYYY-MM-DD HH:mm:ss, next: <batch>)` at the bottom of the section. Write the new run's fields and table at the top. Never delete or rewrite the parked lines.
+- **Every row done:** move the old run under `### Earlier run: <mode> (finished YYYY-MM-DD HH:mm:ss)` at the bottom and write the new run at the top. No question needed.
+- The project's own sprint fields outside the `## project-studio` section (initiative, branch, scope, locked items) stay as they are. When the project's rules say only sprint-listed work is in scope (a common `CLAUDE.md` rule), the new run's ledger fields are that listing: say so in one line, and ask before also editing the project's own sprint header.
+- **Branch:** if the project records a branch for the open run and the new mode would change other files, recommend a new branch for the new run (`git switch -c <mode>/<topic>` from the current branch), and ask before creating it.
 
 ## 5. After the answers
 
@@ -137,7 +162,7 @@ If `docs/memory/04-current-sprint.md` does not exist (a project without `docs/`,
 ## project-studio
 
 - **Started:** YYYY-MM-DD HH:mm:ss
-- **Mode / track:** <mode> / <track or n/a> (redesign also records: structure-only | new world; audit records the areas; docs records the deliverable and vibe or settings)
+- **Mode / track:** <mode> / <track or n/a> (redesign also records: structure-only | new world; audit records the areas; docs records the deliverable and vibe or settings; backend records New | Untangle, the swappable dependencies, and the depth after S1)
 - **Stack:** <stack>
 - **Scope:** <routes or deliverables>
 - **Binding constraints:** <list or none>

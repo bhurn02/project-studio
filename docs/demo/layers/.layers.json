@@ -1,0 +1,52 @@
+{
+  "rules": [
+    {
+      "name": "core stays pure",
+      "why": "Domain and use cases must not depend on the UI, Next.js or a database, so a redesign or a database move does not touch business rules.",
+      "paths": [
+        "src/core"
+      ],
+      "forbid": [
+        "next",
+        "react",
+        "react-dom",
+        "@supabase/",
+        "pg",
+        "mssql",
+        "tedious",
+        "@prisma/",
+        "drizzle-orm",
+        "kysely",
+        "@/app",
+        "@/components",
+        "@/adapters"
+      ],
+      "forbid_match": [
+        "(^|/)adapters/",
+        "(^|/)app/",
+        "(^|/)components/"
+      ]
+    },
+    {
+      "name": "UI never reaches the database",
+      "why": "Pages, components, Server Actions and Route Handlers call use cases; only adapters talk to the database.",
+      "paths": [
+        "src/app",
+        "src/components"
+      ],
+      "forbid": [
+        "@supabase/supabase-js",
+        "@supabase/ssr",
+        "pg",
+        "mssql",
+        "tedious",
+        "@prisma/client",
+        "drizzle-orm",
+        "kysely"
+      ],
+      "forbid_match": [
+        "(^|/)adapters/"
+      ]
+    }
+  ]
+}
