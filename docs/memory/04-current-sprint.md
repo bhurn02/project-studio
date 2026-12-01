@@ -1,6 +1,6 @@
 # project-studio current sprint
 
-**Updated:** 2026-12-01 10:23:56
+**Updated:** 2026-12-01 15:56:40
 **Branch:** main · **Latest release tag:** v1.0.1 (README changes after it are on main only)
 
 ## Done so far
@@ -17,6 +17,8 @@
 - 2026-12-01 10:23:56: `backend` mode (Mode 8) built on the work laptop, uncommitted, not released. Brainstormed with the owner first; design at `docs/superpowers/specs/2026-12-01-backend-mode-design.md` (owner picked one mode with New and Untangle tracks, D-015 to D-021; owner then asked to complete it without further questions, so the builder check was skipped). New `references/backend.md`, `scripts/layer_check.py` (tested on Next.js, Laravel and .NET fixtures), `docs/demo/layers/` CI fixture, CI step. Edited `SKILL.md` (description clause, Mode 8, companions, fallbacks, gate, finish), `intake.md`, `audit.md` (Backend structure area), `gate-and-wrap-up.md`, `new-project.md` (N5 offers `backend`), `ui-chains.md` (B0), `scaffold-templates.md` (D-021), README. No real run yet.
 
 - 2026-12-01 10:40:01: before first use on an existing project, added D-022 (a ledger with an unfinished run of another mode: finish or park it; `### Parked run` and `### Earlier run`; resume continues the active run, then offers the parked one) and D-023 (`backend` S0 blocks slices while tests can reach a real database, and rates slices in protected areas Leave (protected) unless the owner scopes them). Edited `intake.md` 4a, `gate-and-wrap-up.md` Resume, `SKILL.md` intake step 5, `backend.md` S0 and S2.n.
+
+- 2026-12-01 15:56:40: gap found on a real brownfield run: the skill ran three UI modes while the project's largest deliverable (an offline sync feature needing `backend`) sat in its backlog unnamed. Written up in `docs/specs/cross-mode-orchestration/gap-and-fixes.md` and added to the backlog. Fix in a separate session.
 
 ## Next steps (in order)
 
