@@ -1,0 +1,344 @@
+"""
+project-studio ICM check (icm-setup mode): report how a project's ICM setup compares with the
+current project-studio templates. Read only: it never writes a file.
+
+Cross-platform: Python 3.8+, standard library only. Same command on Windows, Linux and macOS.
+
+What it checks, from the project root:
+
+  rules     CLAUDE.md, .cursor/rules/icm-memory.mdc (or another Cursor rule that loads
+            docs/memory), and the legacy .cursorrules file
+  memory    docs/memory/01-architecture.md to 05-backlog.md, their `Updated:` timestamps,
+            and extra files in docs/memory. A pre-ICM memory-bank/ folder is never read
+  ignores   .gitignore, .graphifyignore, .code-review-graphignore
+  sources   doc folders (doc, docs, document, documents, documentation, any case) and root
+            Markdown files that the memory files are built from
+  tools     graphify and code-review-graph on PATH, built graphs, MCP registration for
+            Claude Code (.mcp.json) and Cursor (.cursor/mcp.json)
+
+Statuses: ok, missing, outdated (with reasons), legacy (replaced by the current layout),
+info (facts for the plan, never a failure). Tool rows depend on the machine, so --strict
+ignores them.
+
+Usage:
+  python icm_check.py                  # report on the current folder
+  python icm_check.py --root path      # another project root
+  python icm_check.py --json           # machine-readable output
+  python icm_check.py --strict         # exit 1 when a rules, memory or ignore file is
+                                       # missing, outdated or legacy
+  python icm_check.py --allow-legacy   # legacy files the owner keeps on purpose count as ok
+  python icm_check.py --stale-days 45  # flag memory older than the last commit by this many days (default 30)
+
+Exit code 0 unless --strict finds a problem (1), or the root does not exist (2).
+Use python3 on Linux and macOS if python is not on PATH.
+"""
+
+import argparse
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+MEMORY_FILES = [
+    "01-architecture.md",
+    "02-decisions.md",
+    "03-rules.md",
+    "04-current-sprint.md",
+    "05-backlog.md",
+]
+
+CLAUDE_HEADINGS = [
+    ("knowledge graph search protocol", "Mandatory Knowledge Graph Search Protocol"),
+    ("required context", "Required Context & Documentation Hierarchy"),
+    ("guardrails", "Engineering & Architectural Guardrails"),
+    ("definition of done", "Mission & Definition of Done"),
+    ("wrap-up protocol", "Session Wrap-Up Protocol"),
+]
+
+GRAPH_COMMANDS = ["code-review-graph build", "graphify update ."]
+
+GITIGNORE_LINES = ["graphify-out/", ".code-review-graph/"]
+GRAPH_IGNORE_LINES = ["node_modules/", ".git/", "graphify-out/", ".code-review-graph/", ".env"]
+
+DOC_DIR = re.compile(r"^(docs?|documents?|documentation)$", re.I)
+ROOT_DOCS = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "ROADMAP.md", "TODO.md",
+             "AGENTS.md", "PRODUCT.md", "DESIGN.md", "ARCHITECTURE.md"]
+SKIP_DIRS = {"memory-bank", "node_modules", "graphify-out", ".code-review-graph", ".next", ".git", ".worktrees",
+             "dist", "build", "out", "vendor", "bin", "obj", "__pycache__"}
+
+TS = re.compile(r"\*{0,2}Updated:?\*{0,2}:?\s*(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}(?::\d{2})?))?", re.I)
+TS_FULL = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
+BACKTICK_PATH = re.compile(r"`((?:docs|\.cursor|scripts|src)/[^`\s<>*]+)`")
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
+def lines_of(text):
+    return {ln.strip() for ln in (text or "").splitlines() if ln.strip() and not ln.strip().startswith("#")}
+
+
+def row(group, target, status, reasons=None, detail=""):
+    return {"group": group, "target": target, "status": status,
+            "reasons": reasons or [], "detail": detail}
+
+
+def last_commit_date(root):
+    try:
+        out = subprocess.run(["git", "-C", root, "log", "-1", "--format=%cs"],
+                             capture_output=True, text=True, timeout=15)
+        if out.returncode == 0 and out.stdout.strip():
+            return datetime.date.fromisoformat(out.stdout.strip())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def check_claude(root):
+    path = os.path.join(root, "CLAUDE.md")
+    text = read(path)
+    rows = []
+    if text is None:
+        detail = "AGENTS.md exists; keep it and create CLAUDE.md" if os.path.exists(
+            os.path.join(root, "AGENTS.md")) else ""
+        rows.append(row("rules", "CLAUDE.md", "missing", detail=detail))
+        return rows
+    reasons = []
+    headings = [ln.lstrip("#").strip().lower() for ln in text.splitlines() if ln.startswith("#")]
+    for key, name in CLAUDE_HEADINGS:
+        if not any(key in h for h in headings):
+            reasons.append("no section: " + name)
+    for name in MEMORY_FILES:
+        if "docs/memory/" + name not in text:
+            reasons.append("does not load docs/memory/" + name)
+    for cmd in GRAPH_COMMANDS:
+        if cmd not in text:
+            reasons.append("wrap-up lacks `%s`" % cmd)
+    for ref in sorted(set(BACKTICK_PATH.findall(text))):
+        if not os.path.exists(os.path.join(root, ref.rstrip("/"))):
+            reasons.append("names a path that does not exist: " + ref)
+    rows.append(row("rules", "CLAUDE.md", "outdated" if reasons else "ok", reasons))
+    return rows
+
+
+def check_cursor(root):
+    rules_dir = os.path.join(root, ".cursor", "rules")
+    target = ".cursor/rules/icm-memory.mdc"
+    path = os.path.join(root, target.replace("/", os.sep))
+    rows = []
+    if not os.path.exists(path) and os.path.isdir(rules_dir):
+        for name in sorted(os.listdir(rules_dir)):
+            if name.endswith(".mdc") and "docs/memory" in (read(os.path.join(rules_dir, name)) or ""):
+                target, path = ".cursor/rules/" + name, os.path.join(rules_dir, name)
+                break
+    text = read(path)
+    if text is None:
+        rows.append(row("rules", ".cursor/rules/icm-memory.mdc", "missing"))
+    else:
+        reasons = []
+        front = text.split("---")[1] if text.startswith("---") and text.count("---") >= 2 else ""
+        if not re.search(r"^alwaysApply:\s*true\s*$", front, re.M):
+            reasons.append("frontmatter lacks `alwaysApply: true`")
+        for name in MEMORY_FILES:
+            if "docs/memory/" + name not in text:
+                reasons.append("does not load docs/memory/" + name)
+        for cmd in GRAPH_COMMANDS:
+            if cmd not in text:
+                reasons.append("wrap-up lacks `%s`" % cmd)
+        rows.append(row("rules", target, "outdated" if reasons else "ok", reasons))
+    if os.path.isfile(os.path.join(root, ".cursorrules")):
+        rows.append(row("rules", ".cursorrules", "legacy",
+                        ["Cursor's old single-file rules; import its rules into docs/memory/03-rules.md"]))
+    return rows
+
+
+def check_memory(root, stale_days):
+    rows = []
+    mem = os.path.join(root, "docs", "memory")
+    last = last_commit_date(root)
+    for name in MEMORY_FILES:
+        target = "docs/memory/" + name
+        text = read(os.path.join(mem, name))
+        if text is None:
+            rows.append(row("memory", target, "missing"))
+            continue
+        reasons = []
+        m = TS.search(text)
+        if not m:
+            reasons.append("no `Updated:` line")
+        else:
+            if not TS_FULL.search(text[m.start():m.end() + 1]):
+                reasons.append("`Updated:` is not YYYY-MM-DD HH:mm:ss")
+            try:
+                updated = datetime.date.fromisoformat(m.group(1))
+                if last and (last - updated).days > stale_days:
+                    reasons.append("updated %s, last commit %s" % (updated, last))
+            except ValueError:
+                reasons.append("`Updated:` date does not parse")
+        if name == "04-current-sprint.md" and "## project-studio" not in text:
+            detail = "no project-studio ledger section yet"
+        else:
+            detail = ""
+        rows.append(row("memory", target, "outdated" if reasons else "ok", reasons, detail))
+    if os.path.isdir(mem):
+        extra = sorted(n for n in os.listdir(mem) if n.endswith(".md") and n not in MEMORY_FILES)
+        if extra:
+            rows.append(row("memory", "docs/memory/ (other files)", "info",
+                            detail=", ".join(extra)))
+    return rows
+
+
+def check_ignores(root):
+    rows = []
+    gi = read(os.path.join(root, ".gitignore"))
+    if gi is None:
+        rows.append(row("ignores", ".gitignore", "missing"))
+    else:
+        have = lines_of(gi)
+        miss = [ln for ln in GITIGNORE_LINES if ln not in have and ln.rstrip("/") not in have]
+        rows.append(row("ignores", ".gitignore", "outdated" if miss else "ok",
+                        ["lacks " + ln for ln in miss]))
+    texts = {}
+    for name in (".graphifyignore", ".code-review-graphignore"):
+        text = read(os.path.join(root, name))
+        texts[name] = text
+        if text is None:
+            rows.append(row("ignores", name, "missing"))
+            continue
+        have = lines_of(text)
+        miss = [ln for ln in GRAPH_IGNORE_LINES if ln not in have and ln.rstrip("/") not in have]
+        rows.append(row("ignores", name, "outdated" if miss else "ok", ["lacks " + ln for ln in miss]))
+    a, b = texts[".graphifyignore"], texts[".code-review-graphignore"]
+    if a is not None and b is not None and lines_of(a) != lines_of(b):
+        for r in rows:
+            if r["target"] == ".code-review-graphignore":
+                r["reasons"].append("differs from .graphifyignore (the two should match)")
+                r["status"] = "outdated"
+    return rows
+
+
+def count_files(folder):
+    counts = {}
+    for dirpath, dirnames, filenames in os.walk(folder):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")]
+        rel = os.path.relpath(dirpath, folder).replace(os.sep, "/")
+        if rel == "memory" or rel.startswith("memory/"):
+            continue
+        for fn in filenames:
+            ext = os.path.splitext(fn)[1].lower() or "(none)"
+            counts[ext] = counts.get(ext, 0) + 1
+    return counts
+
+
+def check_sources(root):
+    rows = []
+    for name in sorted(os.listdir(root)):
+        p = os.path.join(root, name)
+        if os.path.isdir(p) and DOC_DIR.match(name):
+            counts = count_files(p)
+            total = sum(counts.values())
+            top = ", ".join("%d %s" % (n, ext) for ext, n in
+                            sorted(counts.items(), key=lambda kv: -kv[1])[:6])
+            rows.append(row("sources", name + "/", "info",
+                            detail="%d file%s (%s), docs/memory excluded" % (total, "" if total == 1 else "s", top)
+                            if total else "no files besides docs/memory"))
+    present = [n for n in ROOT_DOCS if os.path.isfile(os.path.join(root, n))]
+    if present:
+        rows.append(row("sources", "root files", "info", detail=", ".join(present)))
+    if not rows:
+        rows.append(row("sources", "doc folders", "info",
+                        detail="none found; memory comes from the code and git history"))
+    return rows
+
+
+def mcp_has(root, rel):
+    text = read(os.path.join(root, rel.replace("/", os.sep)))
+    return text is not None and "code-review-graph" in text
+
+
+def check_tools(root):
+    rows = []
+    for tool in ("graphify", "code-review-graph"):
+        found = shutil.which(tool)
+        rows.append(row("tools", tool + " (CLI)", "ok" if found else "missing",
+                        detail=found or "not on PATH"))
+    rows.append(row("tools", "graphify-out/GRAPH_REPORT.md",
+                    "ok" if os.path.isfile(os.path.join(root, "graphify-out", "GRAPH_REPORT.md"))
+                    else "missing"))
+    rows.append(row("tools", ".code-review-graph/",
+                    "ok" if os.path.isdir(os.path.join(root, ".code-review-graph")) else "missing"))
+    for label, rel in (("MCP for Claude Code (.mcp.json)", ".mcp.json"),
+                       ("MCP for Cursor (.cursor/mcp.json)", ".cursor/mcp.json")):
+        has = mcp_has(root, rel)
+        rows.append(row("tools", label, "ok" if has else "missing",
+                        detail="" if has else "no project entry (a user-level one is not checked)"))
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser(description="project-studio ICM check (read only)")
+    ap.add_argument("--root", default=".", help="project root (default: current folder)")
+    ap.add_argument("--json", action="store_true", help="print JSON instead of a table")
+    ap.add_argument("--strict", action="store_true",
+                    help="exit 1 when a rules, memory or ignore file is missing, outdated or legacy")
+    ap.add_argument("--allow-legacy", action="store_true",
+                    help="treat a legacy .cursorrules as kept on purpose")
+    ap.add_argument("--stale-days", type=int, default=30,
+                    help="days a memory file may lag the last commit (default 30)")
+    args = ap.parse_args()
+
+    root = os.path.abspath(args.root)
+    if not os.path.isdir(root):
+        print("icm check: no such folder: " + args.root, file=sys.stderr)
+        return 2
+
+    rows = (check_claude(root) + check_cursor(root) + check_memory(root, args.stale_days)
+            + check_ignores(root) + check_sources(root) + check_tools(root))
+
+    file_rows = [r for r in rows if r["group"] in ("rules", "memory", "ignores")]
+    counts = {}
+    for r in file_rows:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    bad = ("missing", "outdated") if args.allow_legacy else ("missing", "outdated", "legacy")
+    problems = sum(counts.get(s, 0) for s in bad)
+    present = sum(1 for r in file_rows if r["group"] in ("rules", "memory")
+                  and r["status"] in ("ok", "outdated"))
+    if problems == 0:
+        state = "current"
+    elif present == 0:
+        state = "none"
+    else:
+        state = "partial or outdated"
+
+    if args.json:
+        print(json.dumps({"root": root, "state": state, "rows": rows}, indent=2))
+    else:
+        width = max(len(r["target"]) for r in rows)
+        group = None
+        for r in rows:
+            if r["group"] != group:
+                group = r["group"]
+                print("\n[%s]" % group)
+            line = "  %-*s  %-8s" % (width, r["target"], r["status"])
+            if r["detail"]:
+                line += "  " + r["detail"]
+            print(line.rstrip())
+            for reason in r["reasons"]:
+                print("  %-*s    - %s" % (width, "", reason))
+        summary = ", ".join("%d %s" % (counts[s], s) for s in ("missing", "outdated", "legacy")
+                            if counts.get(s))
+        print("\nicm check: %s%s" % (state, " (" + summary + ")" if summary else ""))
+
+    return 1 if args.strict and problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

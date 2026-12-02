@@ -1,6 +1,6 @@
 # project-studio current sprint
 
-**Updated:** 2026-12-01 15:56:40
+**Updated:** 2026-12-03 09:08:33
 **Branch:** main · **Latest release tag:** v1.0.1 (README changes after it are on main only)
 
 ## Done so far
@@ -20,7 +20,13 @@
 
 - 2026-12-01 15:56:40: gap found on a real brownfield run: the skill ran three UI modes while the project's largest deliverable (an offline sync feature needing `backend`) sat in its backlog unnamed. Written up in `docs/specs/cross-mode-orchestration/gap-and-fixes.md` and added to the backlog. Fix in a separate session.
 
+- 2026-12-03 08:43:28: new Mode 9 `icm-setup` for existing projects with no, partial or outdated ICM setup (D-024 to D-028): `references/icm-setup.md` (I1 assess and plan gate, I2 tools, I3 memory from doc folders, I4 rules and ignore files, I5 AST-only graphs and hand-off), `scripts/icm_check.py` (read-only state report, `--strict` in CI). Edited `SKILL.md` (description 1021/1023, scope, bundled files, intake, Mode 9, gate, finish), `intake.md`, `gate-and-wrap-up.md`, README, CI. Tested `icm_check.py` and a sample icm-setup run on a scratch project; no real-project run yet.
+
+- 2026-12-03 09:08:33: owner review of the new mode. Renamed `adopt` to `icm-setup` (D-030). The mode never reads a pre-ICM `memory-bank/` folder and keeps it out of both graphs (D-029). Made explicit that the only Cursor rule it writes is `.cursor/rules/icm-memory.mdc`, never a root `.cursorrules`. Committed and pushed to main.
+
 ## Next steps (in order)
+
+0. Run `icm-setup` once on a real existing project (Claude Code and Cursor), then fix what that run finds before tagging. Note for that run: the test install of code-review-graph for Cursor on 2026-12-03 added user-level hooks to `~/.cursor/hooks.json`.
 
 1. **Owner review of `backend`:** check the calls in the design doc section 15 (batch letter S, output paths, Light vs Full proposed in S1, `layer_check.py`, the scaffold rule change D-021), then commit and push (ask first).
 2. Release the audit, docs and backend modes: a real run of each on a small sample app (backend: New on a fresh Next.js + Supabase app with the contract suite on two adapters, Untangle on a small app with SQL in its controllers; also covers the viewport audit item below), then tag v1.1.0, since they add modes. The launch plan's v1.0.2 notes (on the personal laptop) predate them.

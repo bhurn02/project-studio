@@ -1,6 +1,6 @@
 # project-studio backlog and roadmap
 
-**Updated:** 2026-12-01 15:56:40
+**Updated:** 2026-12-03 08:43:28
 
 Goal: one skill that covers a project at any stage, from the first idea to the public release, for developers who code well but never learned product, UX, design and documentation practice, and for non-developers who start from an idea.
 
@@ -13,4 +13,4 @@ Shipped on main (2026-12-01, unreleased): `audit` mode (`references/audit.md`) a
 
 Later ideas for `backend`, not scheduled: `layer_check.py` starters for plain PHP and Python; a `--changed` option so a slice batch checks only its own files.
 
-Constraint: the `SKILL.md` description is at the count `rules_scan.py --self` prints. `launch` still needs one "Stage: `mode` does X" clause of about 70 to 100 characters.
+Constraint: the `SKILL.md` description is at 1021 of 1023 characters after `icm-setup` (2026-12-03). `launch` still needs a clause of about 70 to 100 characters, so adding it means shortening other clauses first.

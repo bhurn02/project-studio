@@ -14,6 +14,8 @@ ls docs docs/memory 2>/dev/null
 ls package.json composer.json *.csproj *.sln next.config.* vite.config.* tailwind.config.* postcss.config.* 2>/dev/null
 ls .gitignore .graphifyignore .code-review-graphignore graphify-out .code-review-graph .worktrees worktrees 2>/dev/null
 grep -l "impeccable:product-schema" PRODUCT.md 2>/dev/null
+ls -d doc docs document documents documentation Docs Documentation .cursorrules 2>/dev/null
+python <project-studio-dir>/scripts/icm_check.py | tail -1   # ICM state: none, partial or outdated, or current
 ```
 
 UI route discovery (first hit per row is enough; cap each at 30 lines):
@@ -39,6 +41,7 @@ Report what you found as a short table, then propose one mode:
 | Signal | Points to |
 |---|---|
 | No `docs/`, no routes, empty or near-empty repo | `new-project` |
+| Code exists, `icm_check.py` says none, partial or outdated (no or old `CLAUDE.md`, no Cursor rule or only `.cursorrules`, no `docs/memory/`, missing ignore files or graphs), or the user says "set up ICM", "add memory", "refresh our rules", "install the graphs", "onboard this repo" | `icm-setup` |
 | PRD or specs in `docs/`, `docs/memory/` present, routes absent or only a default scaffold page | `baseline-ui` |
 | Real routes with styled screens, user says "new look", "overhaul", "rebrand", "start the UI over" | `redesign` |
 | Real routes, user says "polish", "tighten", "clean up", "fix spacing", names specific components | `refine` |
@@ -68,6 +71,7 @@ Ask with the AskUserQuestion tool when available (at most four questions per cal
 > 6. `audit`: findings-only review of structure, flows, UI, accessibility and docs; changes nothing
 > 7. `docs`: a README, user guides and SOPs, or a manual, verified against the code
 > 8. `backend`: domain model, use-case contracts and ports and adapters for a new backend, or an existing backend untangled one slice at a time
+> 9. `icm-setup`: an existing project's graph tools, Claude Code and Cursor rules, memory from its docs, ignore files and graphs, created or brought up to date
 
 The AskUserQuestion tool takes at most four options. Offer the proposed mode first, then the three most plausible others; the user can still name any other mode through "Other".
 
@@ -86,6 +90,10 @@ Round 2, stack and setup:
 4. Parallel work: set up git worktrees now (only if you plan to run branches side by side)?
 
 Round 3, only if gaps remain: roles and permissions, data sensitivity (PII, payments), hard constraints (legacy parity, offline use, accessibility level).
+
+### `icm-setup`
+
+The questions in `icm-setup.md` section 1: agents (Claude Code, Cursor, or both), doc sources, the project-studio guardrails, and installs for a missing CLI. Show the `icm_check.py` summary line first and state the product name and stack it inferred.
 
 ### `baseline-ui`
 
@@ -132,7 +140,7 @@ To spot tangles during inspection (read only, cap at 20 lines):
 grep -rlnE "DB::|->query\(|sqlsrv_|new PDO|@supabase/supabase-js|createClient\(|SqlConnection|DbContext" --include=*.{php,ts,tsx,js,jsx,cs} app/Http resources/views src/app src/components src/pages pages Controllers Pages Views 2>/dev/null | head -20
 ```
 
-## 4. No ledger file yet (any mode except `new-project`)
+## 4. No ledger file yet (any mode except `new-project` and `icm-setup`)
 
 If `docs/memory/04-current-sprint.md` does not exist (a project without `docs/`, or one never scaffolded by this skill), ask once:
 
@@ -162,7 +170,7 @@ When `docs/memory/04-current-sprint.md` already has a `## project-studio` sectio
 ## project-studio
 
 - **Started:** YYYY-MM-DD HH:mm:ss
-- **Mode / track:** <mode> / <track or n/a> (redesign also records: structure-only | new world; audit records the areas; docs records the deliverable and vibe or settings; backend records New | Untangle, the swappable dependencies, and the depth after S1)
+- **Mode / track:** <mode> / <track or n/a> (redesign also records: structure-only | new world; audit records the areas; docs records the deliverable and vibe or settings; backend records New | Untangle, the swappable dependencies, and the depth after S1; icm-setup records the starting state, the agents, guardrails yes | no, and installs yes | skipped)
 - **Stack:** <stack>
 - **Scope:** <routes or deliverables>
 - **Binding constraints:** <list or none>

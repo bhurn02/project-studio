@@ -4,7 +4,7 @@
 
 **If you're a developer, this is the part nobody taught you:** requirements, user flows, wireframes, a design system and documentation, brought in at any point in a project, whether it's a new build, an enhancement or a review of what you already have.
 
-Your agent inspects the repo, proposes one of eight modes, asks before it writes a file, and works in checkpointed batches you can resume after a context reset.
+Your agent inspects the repo, proposes one of nine modes, asks before it writes a file, and works in checkpointed batches you can resume after a context reset.
 
 ```bash
 npx skills add bhurn02/project-studio -g
@@ -28,6 +28,7 @@ Each stage of a project gets its own mode, gates and checks:
 | Stage | The gap | With project-studio |
 |---|---|---|
 | Start (`new-project`) | Code starts before scope is agreed | A PRD, user journey, delivery plan and ADRs, each approved at a gate, then an ICM memory scaffold and graph tooling |
+| ICM setup (`icm-setup`) | An existing repo has no agent rules or memory, or they drifted from the code | Graph tools installed and registered, Claude Code and Cursor rules, `docs/memory/01` to `05` built from your own docs with a source on every fact, ignore files, and graphs built from the code without AI |
 | Structure (`ux-flow`) | Menus mirror tables, flows take too many clicks | Role-based menu trees, shell and container choices, transitions, and wireframes with five states per screen, all before any styling |
 | First UI (`baseline-ui`) | The first screens look like a template | A named visual direction, a design system recorded in `DESIGN.md`, and routes built from the user journey |
 | Backend (`backend`) | Queries and rules end up in controllers and pages, so a redesign or a database change means a rewrite | A domain model, use-case contracts and ports and adapters, with a written principles record and ADRs; existing backends are untangled one test-pinned slice at a time |
@@ -85,11 +86,12 @@ The instructions are written against Claude Code's tools (`AskUserQuestion`, `/c
    /project-studio resume
    ```
 
-## The eight modes
+## The nine modes
 
 | Mode | Use it when | What you get |
 |---|---|---|
 | `new-project` | The repo is empty or has no docs | `docs/<slug>/01-prd.md`, `03-user-journey.md`, `02-delivery-plan.md`, ADRs, `CLAUDE.md` with ICM memory, `docs/memory/01` to `05`, ignore files, graphify and code-review-graph set up |
+| `icm-setup` | Code exists but the ICM setup is missing, partial or outdated | `scripts/icm_check.py` shows what is missing or outdated; then graphify and code-review-graph installed if missing and registered for Claude Code and Cursor, `CLAUDE.md` and `.cursor/rules/icm-memory.mdc` created or merged section by section, `docs/memory/01` to `05` created or updated from `doc`, `docs` or `documentation` folders (an old root `.cursorrules` is read and imported, never written; a pre-ICM `memory-bank/` is never read), ignore files in a marked block, and `code-review-graph build` plus `graphify update .` (no AI) |
 | `ux-flow` | Menus are cluttered, flows take too many clicks, or you want wireframes before styling | Role-based menu trees, shell and container choices, Mermaid transitions, ASCII wireframes with five states per screen (Populated, Loading, Empty, Inline Error, Permission-Restricted) |
 | `baseline-ui` | Product docs exist but the UI does not | A first UI and design system, Public / Marketing or App / Admin track |
 | `backend` | You want a backend that survives a front-end redesign or a database change, or an existing one has queries and rules tangled into controllers and pages | New track: `04-domain-model.md`, `05-api-contracts.md`, a principles record in `03-rules.md`, ADRs, then ports, use cases, adapters and a contract suite per port, approved before any code. Untangle track: a read-only assessment that rates each slice Safe, Careful or Leave, then one slice per batch, pinned by characterization tests before it moves. Both end with `.layers.json` enforced by `layer_check.py` |
@@ -98,7 +100,7 @@ The instructions are written against Claude Code's tools (`AskUserQuestion`, `/c
 | `audit` | You want to know what is wrong before changing anything | `docs/audit/<date>-audit.md`: findings on structure and flows, UI rules, accessibility and motion, and docs, each with evidence, severity and the mode that fixes it; viewport screenshots and gate results |
 | `docs` | The project needs a README, user guides, SOPs or a manual | A README in a chosen style (visual, minimal, recruiter-friendly, design system), or role-based guides and SOPs with an index, or a manual packaged as `.docx` and `.pdf`; Playwright and VHS screenshots rendered from scripts; a fact-check of every claim against the code |
 
-`new-project` runs `ux-flow` after the PRD is locked, so the delivery plan is built from a confirmed screen inventory. A brownfield `ux-flow` hands off to `redesign` (Structure only by default), `refine` or `baseline-ui`, depending on what the confirmed blueprint changes. An `audit` report feeds the next mode: `ux-flow` starts from its structure findings and `refine` takes its polish findings as scope. `backend` derives its use cases from the PRD and the journey's screens, and `new-project` offers it before `baseline-ui` so screens are built on real use cases; an audit's backend findings start its Untangle assessment. `docs` reads what the other modes wrote (PRD, user journey, domain model and contracts, `DESIGN.md`, decisions, the audit) and lets the code settle every disagreement.
+`icm-setup` ends by offering `audit`, `docs`, `ux-flow` or `backend`, whichever its assessment points to, and those modes then read the new memory files. `new-project` runs `ux-flow` after the PRD is locked, so the delivery plan is built from a confirmed screen inventory. A brownfield `ux-flow` hands off to `redesign` (Structure only by default), `refine` or `baseline-ui`, depending on what the confirmed blueprint changes. An `audit` report feeds the next mode: `ux-flow` starts from its structure findings and `refine` takes its polish findings as scope. `backend` derives its use cases from the PRD and the journey's screens, and `new-project` offers it before `baseline-ui` so screens are built on real use cases; an audit's backend findings start its Untangle assessment. `docs` reads what the other modes wrote (PRD, user journey, domain model and contracts, `DESIGN.md`, decisions, the audit) and lets the code settle every disagreement.
 
 ## How a run flows
 
@@ -107,6 +109,8 @@ flowchart TD
   U["/project-studio"] --> I["Intake<br/>references/intake.md"]
   I -->|propose mode, ask| M{Mode}
   M --> NP["new-project<br/>references/new-project.md"]
+  M --> AD["icm-setup<br/>references/icm-setup.md"]
+  AD -->|hand off| AU
   M --> UX["ux-flow<br/>references/ux-flow.md"]
   M --> UI["baseline-ui, redesign, refine<br/>references/ui-chains.md"]
   M --> AU["audit<br/>references/audit.md"]
@@ -120,6 +124,7 @@ flowchart TD
   AU -->|suggested order| UI
   AU -->|backend findings| BE
   NP --> B["Batch"]
+  AD --> B
   UX --> B
   UI --> B
   AU --> B
@@ -152,6 +157,12 @@ python ~/.claude/skills/project-studio/scripts/rules_scan.py --changed
 Adjust the path if your agent installed the skill elsewhere. Use `--since HEAD~1` after a commit, pass file or folder paths directly, or add `--scaffold` to also catch leftover `<placeholder>` text. On Linux and macOS, use `python3` if `python` is not on your PATH.
 
 **`scripts/viewport_audit.py`** runs in the final batch of every UI mode and in the `audit` mode's runtime review. It loads each route at 1440x900, 834x1112 and 390x844 with Playwright, saves first-view and full-page screenshots, and fails on header overlap, text collisions, clipped text, horizontal scroll, em or en dashes, cool-hue gradients, requests to other hosts, and page errors. Run it with `--label before` and `--label after` to compare a redesign or refine.
+
+**`scripts/icm_check.py`** runs in `icm-setup` (Python 3.8+, standard library only, read only). It compares a project's `CLAUDE.md`, Cursor rule, `docs/memory/01` to `05` and ignore files with the templates and marks each `ok`, `missing`, `outdated` (with the reason, such as a memory file the rules never load or a wrap-up without the graph commands) or `legacy` (`.cursorrules`). It also lists the doc folders memory is built from and whether the graph tools, graphs and MCP entries are in place. `--strict` exits 1 on a problem, so CI can keep a project's setup current:
+
+```bash
+python ~/.claude/skills/project-studio/scripts/icm_check.py --strict
+```
 
 **`scripts/layer_check.py`** runs in the `backend` gate (Python 3.8+, standard library only). It reads the project's `.layers.json` and fails when files in the core folders import the UI, the web framework or a database client, or when pages and controllers reach the database directly. It reads imports from TypeScript and JavaScript, PHP, C# and Python. `--init nextjs`, `--init laravel` or `--init dotnet` writes a starter rules file, and the project commits it so the boundary stays enforced after the session ends:
 
@@ -208,8 +219,8 @@ project-studio calls other skills at fixed points in each chain. **None is requi
 | `db-normalization` | Optional | backend S1 | none listed; the 3NF fallback in `SKILL.md` covers it |
 | `supabase`, `supabase-postgres-best-practices` | Optional | backend S2 on Supabase | `npx skills add supabase/agent-skills -g -s supabase`, then the same with `-s supabase-postgres-best-practices` |
 | `explore-codebase`, `refactor-safely`, `review-changes` | Optional | backend S0, S3 | bundled with code-review-graph (below) |
-| graphify (CLI) | Optional | new-project N4, wrap-up | `uv tool install graphifyy` |
-| code-review-graph (CLI) | Optional | new-project N4, wrap-up | `uv tool install code-review-graph` |
+| graphify (CLI) | Optional | new-project N4, icm-setup I2 and I5, wrap-up | `uv tool install graphifyy` |
+| code-review-graph (CLI) | Optional | new-project N4, icm-setup I2 and I5, wrap-up | `uv tool install code-review-graph` |
 
 `ui-ux-pro-max` is excluded from every chain on purpose: it steers designs toward its preset styles, and project-studio leaves the visual direction to `frontend-design` so each project gets its own look.
 
@@ -227,7 +238,7 @@ Watch the repo for releases, or open an issue to say which one you'd use first.
 
 - An agent that loads `SKILL.md` skills (see [Works with your agent](#works-with-your-agent)).
 - Git.
-- Python 3.8+ for `rules_scan.py` and `layer_check.py` (standard library only).
+- Python 3.8+ for `rules_scan.py`, `layer_check.py` and `icm_check.py` (standard library only).
 - For `viewport_audit.py`: `pip install playwright` and `playwright install chromium`. On a bare Linux host, `playwright install --with-deps chromium` also installs the system libraries.
 
 **Git Bash on Windows:** the audit commands in `references/gate-and-wrap-up.md` need a `MSYS_NO_PATHCONV=1` prefix, or Git Bash rewrites `--route /pricing` into a Windows path. PowerShell, Linux and macOS need no prefix.
@@ -240,6 +251,7 @@ project-studio/
   references/
     intake.md                  repo inspection, mode evidence, question scripts, ledger format
     new-project.md             Mode 1 batches and tooling
+    icm-setup.md                   Mode 9 states, I1 to I5, memory map, merge rules, AST-only graphs
     ux-flow.md                 Mode 5 UX laws, containers, five states, journey template
     ui-chains.md               Modes 2 to 4 batch tables, Structure-only variant
     audit.md                   Mode 6 audit areas, finding format, report template
@@ -251,6 +263,7 @@ project-studio/
     rules_scan.py              cross-platform rules scan and package self-check
     viewport_audit.py          Playwright audit at three viewports
     layer_check.py             backend layer rules from the project's .layers.json
+    icm_check.py               read-only report of a project's ICM setup against the templates
   docs/demo/page.html          rule-breaking fixture that the CI scan must fail
   docs/demo/layers/            layer-breaking fixture that the CI layer check must fail
 ```

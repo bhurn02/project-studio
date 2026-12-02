@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Scripts compile
-        run: python -m py_compile scripts/rules_scan.py scripts/viewport_audit.py scripts/layer_check.py
+        run: python -m py_compile scripts/rules_scan.py scripts/viewport_audit.py scripts/layer_check.py scripts/icm_check.py
       - name: Skill package self-check (frontmatter, dashes, LF endings)
         run: python scripts/rules_scan.py --self
       - name: Demo fixture must fail the project scan
@@ -33,3 +33,5 @@ jobs:
           if python scripts/layer_check.py --root docs/demo/layers; then
             echo "expected a violation in the layer demo fixture"; exit 1
           fi
+      - name: This repo's own ICM setup is current
+        run: python scripts/icm_check.py --strict
