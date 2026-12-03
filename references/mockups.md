@@ -32,7 +32,7 @@ Each direction is written down before rendering, in the ledger and on its card: 
 
 1. **One screen.** App / Admin: the main role's most used screen from `03-user-journey.md` (or its busiest route in scope). Public / Marketing: the landing page's first viewport and the start of the section below it. Redesign: the route in scope with the most sections.
 2. **Its structure:** the journey's wireframe for that screen, the approved Recompose table (RM, new world), the current layout (RM, look only) or B0's shell. Never a structure invented for the mockup.
-3. **Real content** from the PRD, specs, seeds or the running app. No invented prices, metrics, customers or claims ("Truth in claims" in `ui-chains.md`). Sample rows are labeled "Sample data".
+3. **Real content** from the PRD, specs, seeds or the running app. No invented prices, metrics, customers or claims ("Truth in claims" in `ui-chains.md`). The mockups folder is committed, so records about real people or clients (tickets, customers, staff, amounts) are never copied in: use sample rows shaped like them, labeled "Sample data". Product copy, labels and navigation stay real.
 4. **A kit strip** under the screen, so the pick carries across the app: primary and secondary buttons, a labeled input with an inline error, one table row or card, a status badge, and the screen's Empty state.
 
 Fairness: equal fidelity for every card. If one candidate gets a detail (an icon set, a chart, a hover state), all get it.
