@@ -44,6 +44,7 @@ Report what you found as a short table, then propose one mode:
 | Code exists, `icm_check.py` says none, partial or outdated (no or old `CLAUDE.md`, no Cursor rule or only `.cursorrules`, no `docs/memory/`, missing ignore files or graphs), or the user says "set up ICM", "add memory", "refresh our rules", "install the graphs", "onboard this repo" | `icm-setup` |
 | PRD or specs in `docs/`, `docs/memory/` present, routes absent or only a default scaffold page | `baseline-ui` |
 | Real routes with styled screens, user says "new look", "overhaul", "rebrand", "start the UI over" | `redesign` |
+| User asks to see options, mockups or "a few designs to choose from" before the build | `baseline-ui` (no real UI yet) or `redesign` (UI exists), with mockups on |
 | Real routes, user says "polish", "tighten", "clean up", "fix spacing", names specific components | `refine` |
 | Docs and UI both missing but the user names a UI task | `new-project` first (it runs `ux-flow` after the PRD), then offer `baseline-ui` |
 | PRD present, no real UI, no `docs/<slug>/03-user-journey.md`, App / Admin product | `ux-flow`, then `baseline-ui` |
@@ -101,6 +102,7 @@ The questions in `icm-setup.md` section 1: agents (Claude Code, Cursor, or both)
 2. Which routes or shells are in this run? (Offer the list found in the specs.)
 3. Any binding visual constraints: an existing brand, logo, required fonts or colors, a reference you like, or "none, give it a distinct direction"?
 4. App / Admin only: should Batch B0 build a functional baseline (routes, shells, guards, labeled sample data) before any design work? (Recommended: yes when the shells do not exist yet.)
+5. (Second round.) Mockups first? Batch BM renders candidate looks on one real screen (two from `frontend-design`, one from `ui-ux-pro-max` when installed) so the user picks the look before the build. Options: **3 candidates** (recommended when no brand or `DESIGN.md` fixes the look), **2 candidates**, **4 candidates**, **no mockups** (recommended when binding constraints already fix the look). Details in `mockups.md`.
 
 ### `redesign`
 
@@ -109,6 +111,7 @@ The questions in `icm-setup.md` section 1: agents (Claude Code, Cursor, or both)
 3. What must survive: copy, component APIs, routes, data contracts? (Layout, section order and containers change by default in a redesign; list them here only if the user wants them kept.)
 4. What changes: **new look and new structure (new world)**, **new structure, current look (structure only)**, or **new look, current structure (look only)**? Recommend new world by default; structure only when a confirmed `03-user-journey.md` exists and the complaint is navigation, flow or clutter rather than the look. Offer look only last, and record it only when the user says the structure is fine.
 5. (Second round, only when the answer to 4 is new world and there is no confirmed `03-user-journey.md`.) run `ux-flow` first to plan the structure (recommended for App / Admin screens and any multi-section page), or plan it inside R1 with the Recompose step? Say plainly that skipping both yields a reskin.
+6. (Second round, new world or look only.) Mockups first? Batch RM renders candidate looks on the target structure and the user picks one before R1 builds it. Same options and recommendation as `baseline-ui` question 5. Never offered for structure only.
 
 ### `ux-flow`
 
@@ -177,6 +180,7 @@ When `docs/memory/04-current-sprint.md` already has a `## project-studio` sectio
 - **Binding constraints:** <list or none>
 - **User journey:** `docs/<slug>/03-user-journey.md` (<ts>) | none
 - **impeccable initialized:** yes | no (init runs in <batch>)
+- **Mockups:** off | on (BM or RM, <n> candidates); after the pick: `Direction: <slot> <name> (<source>), picked <ts>`
 - **Companions:** found <list>; fallback <list>
 
 | Batch | Status | Commit | Notes |

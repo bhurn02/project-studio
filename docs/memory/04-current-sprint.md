@@ -1,6 +1,6 @@
 # project-studio current sprint
 
-**Updated:** 2026-12-03 09:08:33
+**Updated:** 2026-12-03 13:35:13
 **Branch:** main · **Latest release tag:** v1.0.1 (README changes after it are on main only)
 
 ## Done so far
@@ -23,6 +23,8 @@
 - 2026-12-03 08:43:28: new Mode 9 `icm-setup` for existing projects with no, partial or outdated ICM setup (D-024 to D-028): `references/icm-setup.md` (I1 assess and plan gate, I2 tools, I3 memory from doc folders, I4 rules and ignore files, I5 AST-only graphs and hand-off), `scripts/icm_check.py` (read-only state report, `--strict` in CI). Edited `SKILL.md` (description 1021/1023, scope, bundled files, intake, Mode 9, gate, finish), `intake.md`, `gate-and-wrap-up.md`, README, CI. Tested `icm_check.py` and a sample icm-setup run on a scratch project; no real-project run yet.
 
 - 2026-12-03 09:08:33: owner review of the new mode. Renamed `adopt` to `icm-setup` (D-030). The mode never reads a pre-ICM `memory-bank/` folder and keeps it out of both graphs (D-029). Made explicit that the only Cursor rule it writes is `.cursor/rules/icm-memory.mdc`, never a root `.cursorrules`. Committed and pushed to main.
+
+- 2026-12-03 13:35:13: optional mockup batch for `baseline-ui` (BM, after B0) and `redesign` (RM, new world and look only, opening with Recompose), D-031 and D-032. Two to four candidate looks (`frontend-design` A and B, one labeled `ui-ux-pro-max` candidate C, or a third `frontend-design` direction when it is missing) rendered as offline HTML on one real screen plus a kit strip, audited with `viewport_audit.py`, picked by the user at an approval gate (mix and fresh rounds capped), locked in `docs/<slug>/mockups/DIRECTION.md`, then applied to every screen by B1 or R1 and checked in B3 or R3. New `references/mockups.md`; edited `SKILL.md` (description 1019/1023, ui-ux-pro-max paragraph, bundled files, companions, fallbacks, Modes 2 and 3 tables, Finish), `ui-chains.md`, `intake.md` (evidence row, second-round questions, ledger line), `gate-and-wrap-up.md` (resume IDs, ADR example), README. No real run yet. Open: confirm the public install command for `ui-ux-pro-max` before listing one in the README.
 
 ## Next steps (in order)
 

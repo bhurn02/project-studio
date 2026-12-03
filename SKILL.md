@@ -1,6 +1,6 @@
 ---
 name: project-studio
-description: Question-first studio that brings product, UX, design and docs practice to a project at any stage. Inspects the repo, proposes a mode, asks before writing. Start: `new-project` drafts the PRD, user journey and ADRs, then scaffolds ICM memory and graphs; `icm-setup` sets up or updates an existing repo's agent rules, memory and graphs. Plan: `ux-flow` maps roles to menus, screens, containers and transitions, with five-state wireframes. Build: `baseline-ui` builds the first UI and design system from the docs; `backend` builds or untangles a backend into ports and adapters. Rework: `redesign` gives screens a new look or structure; `refine` polishes without layout changes. Review: `audit` reports findings on structure, flows, UI, accessibility and docs, changing nothing. Document: `docs` writes a README, guides, SOPs or a manual, verified against the code. Use to start a project or set up ICM in one, plan navigation or wireframes, build, redesign or polish a UI, untangle a backend, audit an app, or document it.
+description: Question-first studio bringing product, UX, design and docs practice to a project at any stage. Inspects the repo, proposes a mode, asks before writing. Start: `new-project` drafts the PRD, user journey and ADRs, then scaffolds ICM memory and graphs; `icm-setup` sets up or updates an existing repo's agent rules, memory and graphs. Plan: `ux-flow` maps roles to menus, screens, containers and transitions, with five-state wireframes. Build: `baseline-ui` builds the first UI and design system from the docs, with optional mockups to pick a look; `backend` builds or untangles a backend into ports and adapters. Rework: `redesign` gives screens a new look or structure; `refine` polishes without layout changes. Review: `audit` reports findings on structure, flows, UI, accessibility and docs, changing nothing. Document: `docs` writes a README, guides, SOPs or a manual, verified against the code. Use to start or set up ICM, plan wireframes, pick a look from mockups, build, rework, audit or document a UI or backend.
 ---
 
 # project-studio
@@ -15,7 +15,9 @@ In scope: new projects (PRD, user journey, ADRs, ICM scaffolding, graph tooling)
 
 Each mode reads what earlier modes wrote when it exists: the PRD, `03-user-journey.md`, `04-domain-model.md`, `05-api-contracts.md`, `DESIGN.md`, `docs/memory/02-decisions.md` and the latest audit report. Treat those as inputs, never as something to regenerate.
 
-**`ui-ux-pro-max` is deliberately excluded from every chain in this skill.** It pulls designs toward its catalog of preset styles and palettes. `frontend-design` sets the visual direction here so each project gets its own look. Do not add it back to a chain, and do not load it as a fallback.
+**`ui-ux-pro-max` stays out of every build chain in this skill.** It pulls designs toward its catalog of preset styles and palettes, so `frontend-design` sets the visual direction and each project gets its own look. Its one use is the optional mockup batch (BM, RM): it proposes one labeled candidate beside `frontend-design`'s, and it becomes the direction only when the user picks that card. Do not load it anywhere else, and never as a fallback.
+
+**Optional mockups (BM, RM).** In `baseline-ui` and in `redesign` (new world or look only), intake can turn on a mockup batch before the build: two to four candidate directions (`frontend-design`, plus one from `ui-ux-pro-max` when present) rendered on the same screen with the same real content, an approval gate where the user picks one, and a `DIRECTION.md` that B1 or R1 then applies to every screen in scope. Details in `references/mockups.md`.
 
 ## Bundled files (read when a step names them)
 
@@ -25,6 +27,7 @@ Each mode reads what earlier modes wrote when it exists: the PRD, `03-user-journ
 - `references/icm-setup.md`: Mode 9 states (none, partial, outdated), I1 to I5, tool registration side effects, memory map, merge rules for existing files, AST-only graph build.
 - `references/scaffold-templates.md`: CLAUDE.md, Cursor rule, `docs/memory/` files, `.gitignore`, `.graphifyignore`, `.code-review-graphignore` (used by `new-project` N3 and `icm-setup` I3, I4).
 - `references/ui-chains.md`: Modes 2 to 4 batch tables, impeccable init check, smoke check.
+- `references/mockups.md`: optional BM and RM batches: candidate sources, the shared frame, rendering offline, the pick gate, `DIRECTION.md`, how B1 to B3 and R1 to R3 apply the pick.
 - `references/audit.md`: Mode 6 audit areas, finding format and severity, report template, write boundary.
 - `references/docs.md`: Mode 7 README vibes, Diataxis topic map, SOP layout, visual capture, fact-check checklist, packaging.
 - `references/backend.md`: Mode 8 tracks, principles record, depth, shape by stack, S0 assessment, slice loop, contract suites, gate.
@@ -72,7 +75,7 @@ Before claiming any batch is done, scan every file you changed for U+2014, U+201
 4. **Discover companion skills**, existence only, in this order (first match wins): `.claude/skills/<name>/`, `.cursor/skills/<name>/`, `~/.claude/skills/<name>/`, `~/.cursor/skills/<name>/`, `~/.agents/skills/<name>/`. Accept a plugin skill with the same base name (for example `frontend-design:frontend-design`). Tell the user in one line which were found and which batches will use the inline fallbacks in "Missing companion skills" below.
 5. **Write the ledger section** to `docs/memory/04-current-sprint.md` (in `new-project`, after the scaffold batch creates it, and in `icm-setup`, after I3 creates it when it is missing; until then hold the answers in the conversation). Other modes in a project without that file: ask before creating it with only the ledger section (`intake.md`, "No ledger file yet"). When the section already holds an unfinished run of another mode, ask to finish or park it first (`intake.md`, "Ledger already has a run").
 
-Companions: `brainstorming`, `writing-plans`, `using-git-worktrees`, `graphify`, `frontend-design`, `baseline-ui`, `copywriting`, `copy-editing`, `cro`, `impeccable`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata`, `web-design-guidelines`, `webapp-testing`, `systematic-debugging`, `verification-before-completion`, `product-marketing`, `dx-fact-check`, `stop-slop`, `docx`, `pdf`, the `backend` chain (`hexagonal-architecture`, `clean-architecture`, `domain-driven-design`, `api-and-interface-design`, `working-with-legacy-code`, `tdd`, `laravel-patterns`, `dotnet-backend-patterns`, `database-schema-designer`, `db-normalization`, `supabase`, `supabase-postgres-best-practices`, `explore-codebase`, `refactor-safely`, `review-changes`), and the built-in `code-review` and `security-review`.
+Companions: `brainstorming`, `writing-plans`, `using-git-worktrees`, `graphify`, `frontend-design`, `ui-ux-pro-max` (mockup batch only), `baseline-ui`, `copywriting`, `copy-editing`, `cro`, `impeccable`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata`, `web-design-guidelines`, `webapp-testing`, `systematic-debugging`, `verification-before-completion`, `product-marketing`, `dx-fact-check`, `stop-slop`, `docx`, `pdf`, the `backend` chain (`hexagonal-architecture`, `clean-architecture`, `domain-driven-design`, `api-and-interface-design`, `working-with-legacy-code`, `tdd`, `laravel-patterns`, `dotnet-backend-patterns`, `database-schema-designer`, `db-normalization`, `supabase`, `supabase-postgres-best-practices`, `explore-codebase`, `refactor-safely`, `review-changes`), and the built-in `code-review` and `security-review`.
 
 ## Missing companion skills (fallback rule)
 
@@ -84,7 +87,8 @@ Every companion is optional. When a batch reaches a companion that step 4 did no
 | `writing-plans` | Write the phased plan yourself: phases that each ship testable software, tasks with target files and a check per task. |
 | `using-git-worktrees` | `git worktree add .worktrees/<branch> -b <branch>`, after `git check-ignore -q .worktrees`. |
 | `graphify`, `code-review-graph` (CLIs) | Skip the install and graph steps, say so once, and drop the graph search protocol lines from the scaffolded `CLAUDE.md` and Cursor rule. |
-| `frontend-design` | Write the direction yourself before coding: a name, self-hosted type pairing, palette (no banned gradients), spacing scale, surface treatment, one signature detail. |
+| `frontend-design` | Write the direction yourself before coding: a name, self-hosted type pairing, palette (no banned gradients), spacing scale, surface treatment, one signature detail. In the mockup batch, write each candidate this way, distinct on two axes. |
+| `ui-ux-pro-max` | Mockup batch only: slot C becomes a third distinct `frontend-design` direction. |
 | `baseline-ui` | Check spacing against the scale, one H1 per page, clear hierarchy, 44 px minimum targets. |
 | `copywriting`, `copy-editing`, `cro` | Apply "Truth in claims" and plain labels from `ui-chains.md`; for marketing, one primary CTA per section. Skip `cro` otherwise. |
 | `impeccable` | Skip `init`. For `document`, write a short `DESIGN.md` (tokens, type, components). For `clarify`, `critique` and `polish`, review hierarchy, spacing rhythm, contrast and the five states against the screenshots and fix what fails. |
@@ -134,7 +138,7 @@ Batches run in table order. U1 and U2 sit between N1 and N2 so the delivery plan
 
 ## Mode 2: `baseline-ui` (existing docs)
 
-**Load:** `references/ui-chains.md` (section "Mode 2").
+**Load:** `references/ui-chains.md` (section "Mode 2"), plus `references/mockups.md` when intake turned mockups on.
 
 Read the PRD, specs, `docs/<slug>/03-user-journey.md` (when present, it fixes the routes, shells, containers and states), `docs/memory/`, `PRODUCT.md` and `DESIGN.md` in targeted slices first. The intake fixes the **track**:
 
@@ -144,13 +148,14 @@ Read the PRD, specs, `docs/<slug>/03-user-journey.md` (when present, it fixes th
 | Batch | Skills |
 |---|---|
 | B0 (App/Admin only) | Functional baseline with no design skills: routes, shells, guards, real data or labeled sample data |
-| B1 Design and build | `frontend-design`, `baseline-ui`, `webapp-testing` smoke check |
+| BM Mockups (optional) | `frontend-design` (2 or 3 candidates), `ui-ux-pro-max` (1 labeled candidate), `viewport_audit.py`, then the user picks one (**approval gate**) and `DIRECTION.md` is written |
+| B1 Design and build | `frontend-design` (extends the picked direction when BM ran), `baseline-ui`, `webapp-testing` smoke check |
 | B2 Copy and craft | `copywriting`, `copy-editing` + `cro` (marketing), `impeccable init` (if not initialized), `impeccable document` (writes DESIGN.md from the B1 build), `impeccable clarify`, `impeccable critique`, `impeccable polish`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata` (marketing), `web-design-guidelines` |
 | B3 Audit and gate | `webapp-testing` (3 viewports), `systematic-debugging`, `verification-before-completion` |
 
 ## Mode 3: `redesign`
 
-**Load:** `references/ui-chains.md` (section "Mode 3").
+**Load:** `references/ui-chains.md` (section "Mode 3"), plus `references/mockups.md` when intake turned mockups on.
 
 Inspect the target screens (screenshots plus code), then confirm the overhaul scope: which routes, what stays (product truth, content, functions, routes, data contracts), and what goes (the old look **and** the old layout). The old look and layout are evidence and anti-reference, not something to polish. When a confirmed `03-user-journey.md` exists, its target menu trees, shell, containers and redirects are in scope and replace the "IA and routes survive" default.
 
@@ -160,7 +165,8 @@ Three variants, fixed at intake and recorded in the ledger: **new world** (defau
 
 | Batch | Skills |
 |---|---|
-| R1 Recompose, direction and build | Recompose (target structure, **approval gate**), `frontend-design` (new visual world for that structure), `baseline-ui`, `webapp-testing` smoke check, structure check (before vs after) |
+| RM Mockups (optional; new world and look only) | Recompose (R1 row 0, **approval gate**), then candidate directions on the approved structure from `frontend-design` and `ui-ux-pro-max`, the user's pick (**approval gate**), `DIRECTION.md` |
+| R1 Recompose, direction and build | Recompose (target structure, **approval gate**; done in RM when it ran), `frontend-design` (new visual world for that structure, or the RM pick extended), `baseline-ui`, `webapp-testing` smoke check, structure check (before vs after) |
 | R2 Copy and craft | `copywriting`, `copy-editing`, `cro` (marketing targets only), `impeccable init` (if not initialized), `impeccable document` (replaces DESIGN.md with the new world), `impeccable critique`, `impeccable polish`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata` (marketing targets only), `web-design-guidelines` |
 | R3 Audit and gate | `webapp-testing` (before/after at 3 viewports), `systematic-debugging`, `verification-before-completion` |
 
@@ -267,6 +273,7 @@ The `new-project` working setup for a project that already has code, whether it 
 Give the user a short report:
 
 - Mode, track (UI modes and `backend`) or deliverable (`docs`), and stack applied
+- Mockups (when BM or RM ran): the candidates with their source skills, the pick and the user's reason, mix or fresh rounds, `DIRECTION.md` path
 - `icm-setup`: the starting state and the final `icm_check.py` output, each file created, updated or left with its sources, tools installed and registered (and the side effects the user accepted), graph node counts, docs and code conflicts left as open items, unread sources
 - `audit`: finding counts by severity and area, the report path, and the suggested order of fixing modes
 - `docs`: claims corrected or removed in the fact-check, `TODO(capture)` slots with their render commands, acknowledged `UNVERIFIED` items

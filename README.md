@@ -30,7 +30,7 @@ Each stage of a project gets its own mode, gates and checks:
 | Start (`new-project`) | Code starts before scope is agreed | A PRD, user journey, delivery plan and ADRs, each approved at a gate, then an ICM memory scaffold and graph tooling |
 | ICM setup (`icm-setup`) | An existing repo has no agent rules or memory, or they drifted from the code | Graph tools installed and registered, Claude Code and Cursor rules, `docs/memory/01` to `05` built from your own docs with a source on every fact, ignore files, and graphs built from the code without AI |
 | Structure (`ux-flow`) | Menus mirror tables, flows take too many clicks | Role-based menu trees, shell and container choices, transitions, and wireframes with five states per screen, all before any styling |
-| First UI (`baseline-ui`) | The first screens look like a template | A named visual direction, a design system recorded in `DESIGN.md`, and routes built from the user journey |
+| First UI (`baseline-ui`) | The first screens look like a template | A named visual direction (optionally picked by you from rendered mockups), a design system recorded in `DESIGN.md`, and routes built from the user journey |
 | Backend (`backend`) | Queries and rules end up in controllers and pages, so a redesign or a database change means a rewrite | A domain model, use-case contracts and ports and adapters, with a written principles record and ADRs; existing backends are untangled one test-pinned slice at a time |
 | Rework (`redesign`) | A new look breaks navigation, or a navigation fix forces a new look | A new-world variant for a fresh look, or the Structure-only track: rebuilt menus, containers and states that keep the current look |
 | Polish (`refine`) | Polish drifts into layout changes | Layout, section order and navigation stay fixed; anything structural is stopped and offered as a `redesign` |
@@ -93,9 +93,9 @@ The instructions are written against Claude Code's tools (`AskUserQuestion`, `/c
 | `new-project` | The repo is empty or has no docs | `docs/<slug>/01-prd.md`, `03-user-journey.md`, `02-delivery-plan.md`, ADRs, `CLAUDE.md` with ICM memory, `docs/memory/01` to `05`, ignore files, graphify and code-review-graph set up |
 | `icm-setup` | Code exists but the ICM setup is missing, partial or outdated | `scripts/icm_check.py` shows what is missing or outdated; then graphify and code-review-graph installed if missing and registered for Claude Code and Cursor, `CLAUDE.md` and `.cursor/rules/icm-memory.mdc` created or merged section by section, `docs/memory/01` to `05` created or updated from `doc`, `docs` or `documentation` folders (an old root `.cursorrules` is read and imported, never written; a pre-ICM `memory-bank/` is never read), ignore files in a marked block, and `code-review-graph build` plus `graphify update .` (no AI) |
 | `ux-flow` | Menus are cluttered, flows take too many clicks, or you want wireframes before styling | Role-based menu trees, shell and container choices, Mermaid transitions, ASCII wireframes with five states per screen (Populated, Loading, Empty, Inline Error, Permission-Restricted) |
-| `baseline-ui` | Product docs exist but the UI does not | A first UI and design system, Public / Marketing or App / Admin track |
+| `baseline-ui` | Product docs exist but the UI does not | A first UI and design system, Public / Marketing or App / Admin track. Optional mockup batch: two to four candidate looks on one real screen, you pick one, and it is applied to every screen |
 | `backend` | You want a backend that survives a front-end redesign or a database change, or an existing one has queries and rules tangled into controllers and pages | New track: `04-domain-model.md`, `05-api-contracts.md`, a principles record in `03-rules.md`, ADRs, then ports, use cases, adapters and a contract suite per port, approved before any code. Untangle track: a read-only assessment that rates each slice Safe, Careful or Leave, then one slice per batch, pinned by characterization tests before it moves. Both end with `.layers.json` enforced by `layer_check.py` |
-| `redesign` | Screens exist and need a new look, or a new structure that keeps the current look | New world: rebuilt screens in a fresh visual direction. Structure only: menus, shells, containers and states rebuilt from a confirmed user journey, current look kept. Both with before/after screenshots at three viewports |
+| `redesign` | Screens exist and need a new look, or a new structure that keeps the current look | New world: rebuilt screens in a fresh visual direction, optionally picked from rendered mockups. Structure only: menus, shells, containers and states rebuilt from a confirmed user journey, current look kept. Both with before/after screenshots at three viewports |
 | `refine` | Screens exist and need polish without layout changes | Spacing, type, contrast, motion, copy and missing states fixed in place |
 | `audit` | You want to know what is wrong before changing anything | `docs/audit/<date>-audit.md`: findings on structure and flows, UI rules, accessibility and motion, and docs, each with evidence, severity and the mode that fixes it; viewport screenshots and gate results |
 | `docs` | The project needs a README, user guides, SOPs or a manual | A README in a chosen style (visual, minimal, recruiter-friendly, design system), or role-based guides and SOPs with an index, or a manual packaged as `.docx` and `.pdf`; Playwright and VHS screenshots rendered from scripts; a fact-check of every claim against the code |
@@ -190,7 +190,8 @@ project-studio calls other skills at fixed points in each chain. **None is requi
 | `brainstorming` | Optional, recommended | new-project N1 (PRD) | `npx skills add obra/superpowers -g -s brainstorming` |
 | `writing-plans` | Optional, recommended | new-project N2 (delivery plan) | `npx skills add obra/superpowers -g -s writing-plans` |
 | `using-git-worktrees` | Optional | new-project N4, only if you want worktrees | `npx skills add obra/superpowers -g -s using-git-worktrees` |
-| `frontend-design` | Optional, recommended | baseline-ui B1, redesign R1 | `npx skills add anthropics/skills -g -s frontend-design` |
+| `frontend-design` | Optional, recommended | baseline-ui BM and B1, redesign RM and R1 | `npx skills add anthropics/skills -g -s frontend-design` |
+| `ui-ux-pro-max` | Optional | mockup batch only (BM, RM): one labeled candidate | none listed; without it, `frontend-design` fills that slot |
 | `baseline-ui` | Optional | B1, R1, refine F1 | `npx skills add ibelick/ui-skills -g -s baseline-ui` |
 | `copywriting` | Optional | B2, R2, F1 (point edits) | `npx skills add coreyhaines31/marketingskills -g -s copywriting` |
 | `copy-editing` | Optional | B2 (marketing), R2 | `npx skills add coreyhaines31/marketingskills -g -s copy-editing` |
@@ -222,7 +223,7 @@ project-studio calls other skills at fixed points in each chain. **None is requi
 | graphify (CLI) | Optional | new-project N4, icm-setup I2 and I5, wrap-up | `uv tool install graphifyy` |
 | code-review-graph (CLI) | Optional | new-project N4, icm-setup I2 and I5, wrap-up | `uv tool install code-review-graph` |
 
-`ui-ux-pro-max` is excluded from every chain on purpose: it steers designs toward its preset styles, and project-studio leaves the visual direction to `frontend-design` so each project gets its own look.
+`ui-ux-pro-max` stays out of every build chain on purpose: it steers designs toward its preset styles, and project-studio leaves the visual direction to `frontend-design` so each project gets its own look. Its only role is one labeled candidate in the optional mockup batch, and it becomes the direction only when you pick it.
 
 ## Roadmap
 

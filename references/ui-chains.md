@@ -2,7 +2,7 @@
 
 Invoke every listed skill with the `Skill` tool, one call per skill, in table order. A skill intake did not find is not invoked: apply its row in `SKILL.md`, "Missing companion skills", and note `fallback: <skill>` in the ledger. Apply each skill's guidance through the project rules (`SKILL.md` non-negotiables plus `docs/memory/03-rules.md`). A later skill never overrides a guardrail: record the rejection in the ledger and move on.
 
-`ui-ux-pro-max` is not part of any chain. `frontend-design` owns the visual direction.
+`ui-ux-pro-max` is not part of any build chain. `frontend-design` owns the visual direction. The one exception is the optional mockup batch (BM, RM in `mockups.md`), where `ui-ux-pro-max` proposes one labeled candidate and the user's pick decides.
 
 ## Shared rules for every UI batch
 
@@ -49,12 +49,16 @@ Skip on the Public / Marketing track, or when the shells already exist.
 3. Plain, unstyled-but-tidy Tailwind: system font stack, one neutral palette, no visual direction yet. That decision belongs to B1.
 4. Gate: types, lint, and tests pass. Checkpoint.
 
+### BM: Mockups (optional)
+
+When intake turned mockups on, run `mockups.md` after B0 (or first, when B0 is skipped). B1 then starts from the picked direction in `docs/<slug>/mockups/DIRECTION.md`.
+
 ### B1: Design and build
 
 | # | Call | What to get from it |
 |---|---|---|
-| 1 | `Skill(skill: "frontend-design")` | A named visual direction for this product and track: type pairing (self-hosted), palette (no purple/blue AI gradients), spacing scale, surface treatment, one signature detail. Write it to the ledger before coding. |
-| 2 | (build) | Implement tokens in CSS variables, then the shells and routes in scope with the direction applied. |
+| 1 | `Skill(skill: "frontend-design")` | A named visual direction for this product and track: type pairing (self-hosted), palette (no purple/blue AI gradients), spacing scale, surface treatment, one signature detail. Write it to the ledger before coding. **After BM:** do not design a new direction; load `DIRECTION.md` and use `frontend-design` only to extend it to surfaces the mockup did not show. Changing its tokens, type or palette needs the user's yes. |
+| 2 | (build) | Implement tokens in CSS variables, then the shells and routes in scope with the direction applied. After BM, every route in scope uses only the `DIRECTION.md` tokens and fonts. |
 | 3 | `Skill(skill: "baseline-ui")` | Spacing on the scale, one H1 per page, hierarchy, 44 px minimum targets, no orphan styles. |
 | 4 | `Skill(skill: "webapp-testing")` | Smoke check (above). |
 
@@ -79,7 +83,7 @@ Marketing track: Persuade mode. Earn the first viewport: a visitor knows what it
 
 ### B3: Audit and gate
 
-Run `gate-and-wrap-up.md` section "Final batch".
+Run `gate-and-wrap-up.md` section "Final batch". After BM, add the direction check from `mockups.md`: no route uses a color, font or radius outside `DIRECTION.md`.
 
 ---
 
@@ -95,12 +99,16 @@ Run `gate-and-wrap-up.md` section "Final batch".
 - **Structure only** (recommended after `ux-flow` when the look is fine): the current visual world stays. Requires a confirmed `03-user-journey.md`; without one, run `ux-flow` first. The differences are listed in "Structure-only variant" after R3.
 - **Look only** (opt-in, never the default): new tokens, type, color and component styling on the current layout and section order. Only when the user says the structure is fine. The ledger records the user's words. Differences in "Look-only variant" after R3.
 
+### RM: Mockups (optional, new world and look only)
+
+When intake turned mockups on, run `mockups.md`. RM opens with row 0 below (Recompose and its approval gate, or the look-only record), renders the candidates on that structure, and ends with the user's pick in `docs/<slug>/mockups/DIRECTION.md`. R1 then starts at row 1 and marks row 0 "done in RM". Never in the structure-only variant.
+
 ### R1: Direction and build
 
 | # | Call | Notes |
 |---|---|---|
 | 0 | Recompose (no skill) | **With a confirmed user journey:** list the journey's target layout per route (shell, section order, containers, the five states) and skip to row 1. **Without one:** for each route, write a structure table (current order of sections and containers, target order, what is merged, moved, demoted or dropped, and why, tied to the PRD or the users' main job) plus a low-fidelity ASCII wireframe of the target. Name what the old structure gets wrong. **Approval gate:** the user approves the target structure before any code. If the user says the structure is fine, stop and switch the ledger to the look-only variant. |
-| 1 | `Skill(skill: "frontend-design")` | A replacement world, not a variation of the old one. Name what is being discarded and why. The direction is designed for the approved target structure, not the old page. |
+| 1 | `Skill(skill: "frontend-design")` | A replacement world, not a variation of the old one. Name what is being discarded and why. The direction is designed for the approved target structure, not the old page. **After RM:** the world is the picked `DIRECTION.md`; extend it to surfaces the mockup did not show, and change its tokens, type or palette only with the user's yes. |
 | 2 | (build) | Build the approved structure and the new world together, route by route: reorder and regroup sections, replace containers and the component styling, and build every state the target defines. Keep behavior, API calls and data flow intact. |
 | 3 | `Skill(skill: "baseline-ui")` | |
 | 4 | `Skill(skill: "webapp-testing")` | Smoke check, plus "after" screenshots at the desktop viewport. |
@@ -126,7 +134,7 @@ For internal app or admin screens, skip rows 3 and 10 and say so in the ledger.
 
 ### R3: Audit and gate
 
-Run `gate-and-wrap-up.md` section "Final batch" with `--label after`, then put the before and after screenshots side by side in the report, at all three viewports. Repeat the R1 structure check: for each route, name the structural changes visible in the pair (section order, containers, navigation). A route that shows only a color or type change fails R3 in the new world and structure-only variants.
+Run `gate-and-wrap-up.md` section "Final batch" with `--label after`, then put the before and after screenshots side by side in the report, at all three viewports. After RM, add the direction check from `mockups.md`. Repeat the R1 structure check: for each route, name the structural changes visible in the pair (section order, containers, navigation). A route that shows only a color or type change fails R3 in the new world and structure-only variants.
 
 ### Structure-only variant
 

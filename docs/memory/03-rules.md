@@ -10,7 +10,7 @@
 1. `SKILL.md` frontmatter: `name` is kebab-case; `description` stays under 1,024 characters and has no angle brackets.
 2. Every `references/` and `scripts/` path that `SKILL.md` names must exist.
 3. A companion skill is never required: each one keeps an inline fallback row in `SKILL.md`.
-4. `ui-ux-pro-max` is never added to a chain.
+4. `ui-ux-pro-max` is never added to a build chain. Its only use is one labeled candidate in the optional mockup batch (D-031).
 
 ## 2. Scripts
 

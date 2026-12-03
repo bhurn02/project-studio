@@ -1,7 +1,7 @@
 # project-studio Architecture
 
 **Product:** project-studio · an agent skill that runs product, UX, design and documentation practice on a project at any stage
-**Updated:** 2026-12-03 09:08:33 (icm-setup mode)
+**Updated:** 2026-12-03 13:35:13 (mockup batch)
 **Repo:** github.com/bhurn02/project-studio (public, MIT)
 
 ---
@@ -34,6 +34,7 @@ references/
   icm-setup.md               Mode 9 icm-setup: none, partial or outdated ICM onto the templates, I1 to I5, AST-only graphs
   ux-flow.md             Mode 5 UX laws, containers, five states, journey template
   ui-chains.md           Modes 2 to 4 batch tables, Structure-only variant
+  mockups.md             optional BM and RM batches: candidate looks on one screen, user pick, DIRECTION.md
   audit.md               Mode 6 audit: write boundary, A1 to A3, finding format, report template
   docs.md                Mode 7 docs: README vibes, Diataxis map, SOP layout, capture, fact-check, D1 to D4
   backend.md             Mode 8 backend: New and Untangle tracks, principles record, depth, shape by stack, S0 to S3
