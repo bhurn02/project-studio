@@ -34,7 +34,7 @@ python <webapp-testing-dir>/scripts/with_server.py --server "npm run dev" --port
   python <project-studio-dir>/scripts/viewport_audit.py --route / --label smoke
 ```
 
-In Git Bash, apply the `MSYS_NO_PATHCONV=1` note from `gate-and-wrap-up.md`. Without `webapp-testing`, start the dev server in the background and run only the `viewport_audit.py` part. Treat smoke-run failures as the to-do list for the next batch, not as a gate.
+In Git Bash, apply the `MSYS_NO_PATHCONV=1` note from `gate-and-wrap-up.md`. Without `webapp-testing`, start the dev server in the background and run only the `viewport_audit.py` part. Treat smoke-run failures as the to-do list for the next batch, not as a gate. When the batch built drawers, panes, composers or menus, add a `--click` state for each (see `gate-and-wrap-up.md`, "Interaction states"), with `--storage-state` behind a sign-in.
 
 ---
 

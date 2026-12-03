@@ -32,7 +32,7 @@ Each mode reads what earlier modes wrote when it exists: the PRD, `03-user-journ
 - `references/docs.md`: Mode 7 README vibes, Diataxis topic map, SOP layout, visual capture, fact-check checklist, packaging.
 - `references/backend.md`: Mode 8 tracks, principles record, depth, shape by stack, S0 assessment, slice loop, contract suites, gate.
 - `references/gate-and-wrap-up.md`: rules scan, checkpoint and resume, final gate, wrap-up.
-- `scripts/viewport_audit.py`: 3-viewport Playwright audit (header overlap, collisions, clipping, horizontal scroll, dashes, cool-hue gradients, CDN requests, page errors).
+- `scripts/viewport_audit.py`: 3-viewport Playwright audit (header overlap, collisions, clipping, horizontal scroll, dashes, cool-hue gradients, CDN requests, page errors), plus interaction states (`--click`: scroll drift of clipping frames, `--bottom-bar` anchoring, missing click targets; non-GET requests blocked) and signed-in apps (`--storage-state`).
 - `scripts/layer_check.py`: `backend` gate; fails when business rules import the UI, framework or a database client, or UI code reaches the database, per the project's `.layers.json` (`--init nextjs|laravel|dotnet` writes a starter).
 - `scripts/icm_check.py`: read-only report of a project's ICM setup against the templates (rules, memory, ignore files, doc sources, graph tools); `missing`, `outdated` with reasons, `legacy`; `--strict` exits 1 on a problem, `--allow-legacy` accepts legacy files kept on purpose.
 - `scripts/rules_scan.py`: cross-platform rules scan (em and en dashes, CDN links, cool-hue gradients, leftover placeholders) on changed or named files; `--self` checks this skill's own package.

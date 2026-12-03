@@ -74,7 +74,7 @@ Skip any part the intake ruled out, and say which in the report.
    python <project-studio-dir>/scripts/viewport_audit.py --route <route> [--route <route> ...] --out .audit/<YYYY-MM-DD> --label audit
    ```
 
-   The platform notes in `gate-and-wrap-up.md` apply (`MSYS_NO_PATHCONV=1` in Git Bash, `--base` for non-Node stacks, `--ignore` for dev toolbars). Its failures are findings, not something to fix.
+   The platform notes in `gate-and-wrap-up.md` apply (`MSYS_NO_PATHCONV=1` in Git Bash, `--base` for non-Node stacks, `--ignore` for dev toolbars). Add `--click` states for every button that opens, expands or docks something and `--bottom-bar` for sticky bars (`gate-and-wrap-up.md`, "Interaction states"), and `--storage-state` behind a sign-in. Its failures are findings, not something to fix.
 2. **Look at every screenshot** with the Read tool. Record weak hierarchy, text on busy backgrounds, screens that read as a template, and anything the geometry checks cannot see.
 3. **Five states:** for each route in scope, try to trigger Loading, Empty, Inline Error and Permission-Restricted (sample data, a bad input, a lower-privileged role). Each state you could not reach is listed, not guessed.
 4. **Release-gate commands** from `gate-and-wrap-up.md` for the stack (types, lint, tests, and build if agreed). Record each command's pass or fail with the first relevant lines of output. A missing script is a finding.
