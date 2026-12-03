@@ -63,7 +63,7 @@ Before claiming any batch is done, scan every file you changed for U+2014, U+201
    - Code exists and `scripts/icm_check.py` reports the ICM setup as none, partial or outdated (no or old `CLAUDE.md` or Cursor rule, no `docs/memory/`, missing ignore files or graphs), or the user asks to set up or refresh agent rules, memory or graphs: `icm-setup`. When another mode fits better but the check is not current, propose that mode and mention `icm-setup` in one line.
    - Product docs exist, no real UI yet (or only a scaffold page): `baseline-ui`. If there is no `docs/<slug>/03-user-journey.md` and the track is App / Admin, recommend `ux-flow` first.
    - UI exists and the user wants to fix navigation, menus, flows, information architecture, or too many clicks, or wants wireframes before restyling: `ux-flow`.
-   - UI exists and the user wants a new look or structure: `redesign`.
+   - UI exists and the user wants a new look or structure: `redesign` (recommend `ux-flow` first when there is no `03-user-journey.md`; a redesign changes structure as well as the look unless the user picks look only).
    - UI exists and the user wants polish without layout changes: `refine`.
    - The user wants to know what is wrong, or wants a review before choosing what to change: `audit`.
    - The user wants a README, user guide, SOPs, help docs or a manual: `docs`.
@@ -152,13 +152,15 @@ Read the PRD, specs, `docs/<slug>/03-user-journey.md` (when present, it fixes th
 
 **Load:** `references/ui-chains.md` (section "Mode 3").
 
-Inspect the target screens (screenshots plus code), then confirm the overhaul scope: which routes, what stays (product truth, content, functions, routes, data contracts), and what goes (the old look). The old look is evidence and anti-reference, not something to polish. When a confirmed `03-user-journey.md` exists, its target menu trees, shell, containers and redirects are in scope and replace the "IA and routes survive" default.
+Inspect the target screens (screenshots plus code), then confirm the overhaul scope: which routes, what stays (product truth, content, functions, routes, data contracts), and what goes (the old look **and** the old layout). The old look and layout are evidence and anti-reference, not something to polish. When a confirmed `03-user-journey.md` exists, its target menu trees, shell, containers and redirects are in scope and replace the "IA and routes survive" default.
 
-Two variants, fixed at intake and recorded in the ledger: **new world** (the tables below) and **structure only** (requires a confirmed `03-user-journey.md`; keeps the current look, skips `frontend-design` and `impeccable document`, and rebuilds navigation, containers, transitions and the five states from the journey). Structure only is the recommended follow-up to `ux-flow` for cluttered menus and broken flows. Details in `ui-chains.md`, "Structure-only variant". `cro` and `fixing-metadata` run **only when the redesign target is a public or marketing page**; omit them for internal app or admin screens.
+**A redesign is never only a reskin by default.** Recoloring and restyling on the old section order and card stack does not finish R1. Without a user journey, recommend `ux-flow` first; otherwise R1 starts with a Recompose step (target structure table plus ASCII wireframes, approved by the user before code) and ends with a structure check against before and after screenshots.
+
+Three variants, fixed at intake and recorded in the ledger: **new world** (default: new look and new structure, the tables below), **structure only** (requires a confirmed `03-user-journey.md`; keeps the current look, skips `frontend-design` and `impeccable document`, and rebuilds navigation, containers, transitions and the five states from the journey), and **look only** (opt-in when the user says the structure is fine: new look on the current layout). Structure only is the recommended follow-up to `ux-flow` for cluttered menus and broken flows. Details in `ui-chains.md`, "Structure-only variant" and "Look-only variant". `cro` and `fixing-metadata` run **only when the redesign target is a public or marketing page**; omit them for internal app or admin screens.
 
 | Batch | Skills |
 |---|---|
-| R1 Direction and build | `frontend-design` (new visual world), `baseline-ui`, `webapp-testing` smoke check |
+| R1 Recompose, direction and build | Recompose (target structure, **approval gate**), `frontend-design` (new visual world for that structure), `baseline-ui`, `webapp-testing` smoke check, structure check (before vs after) |
 | R2 Copy and craft | `copywriting`, `copy-editing`, `cro` (marketing targets only), `impeccable init` (if not initialized), `impeccable document` (replaces DESIGN.md with the new world), `impeccable critique`, `impeccable polish`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata` (marketing targets only), `web-design-guidelines` |
 | R3 Audit and gate | `webapp-testing` (before/after at 3 viewports), `systematic-debugging`, `verification-before-completion` |
 

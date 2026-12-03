@@ -65,7 +65,7 @@ Ask with the AskUserQuestion tool when available (at most four questions per cal
 > I found: <evidence, one line each>. This looks like **<mode>**. Is that right?
 > 1. `new-project`: discovery, PRD, user journey and ADRs, ICM scaffold, graph tooling
 > 2. `baseline-ui`: first UI and design system from the existing docs
-> 3. `redesign`: new visual world for existing screens
+> 3. `redesign`: new look and new structure for existing screens (or one of the two)
 > 4. `refine`: polish existing screens without layout changes
 > 5. `ux-flow`: menus, screen transitions, containers and low-fidelity wireframes, before any styling
 > 6. `audit`: findings-only review of structure, flows, UI, accessibility and docs; changes nothing
@@ -106,8 +106,9 @@ The questions in `icm-setup.md` section 1: agents (Claude Code, Cursor, or both)
 
 1. Which screens or routes are in scope? (Offer the discovered list.)
 2. Are these public or marketing pages, or internal app or admin screens? (Decides `cro` and `fixing-metadata`.)
-3. What must survive: copy, information architecture, component APIs, routes, data contracts?
-4. Visual direction: **keep the current look (structure only)**, or a new visual world from `frontend-design` (name any binding constraint or reference)? Recommend structure only when a confirmed `03-user-journey.md` exists and the user's complaint is navigation, flow or clutter rather than the look; recommend a new world otherwise.
+3. What must survive: copy, component APIs, routes, data contracts? (Layout, section order and containers change by default in a redesign; list them here only if the user wants them kept.)
+4. What changes: **new look and new structure (new world)**, **new structure, current look (structure only)**, or **new look, current structure (look only)**? Recommend new world by default; structure only when a confirmed `03-user-journey.md` exists and the complaint is navigation, flow or clutter rather than the look. Offer look only last, and record it only when the user says the structure is fine.
+5. (Second round, only when the answer to 4 is new world and there is no confirmed `03-user-journey.md`.) run `ux-flow` first to plan the structure (recommended for App / Admin screens and any multi-section page), or plan it inside R1 with the Recompose step? Say plainly that skipping both yields a reskin.
 
 ### `ux-flow`
 

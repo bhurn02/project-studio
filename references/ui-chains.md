@@ -85,21 +85,26 @@ Run `gate-and-wrap-up.md` section "Final batch".
 
 ## Mode 3: redesign
 
-**Before R1:** capture "before" screenshots of every target route (`viewport_audit.py --label before`; failures are expected and fine here). Write the overhaul scope to the ledger: routes, what survives (content, IA, functions, routes, data contracts), and the target type (public/marketing or internal app/admin). The old look is evidence and anti-reference; do not polish it. If a confirmed `03-user-journey.md` came from `ux-flow`, IA and routes do not survive by default: build its target menu trees, shell and containers, and add a redirect for every row of its "Current vs. target" table.
+**Before R1:** capture "before" screenshots of every target route (`viewport_audit.py --label before`; failures are expected and fine here). Write the overhaul scope to the ledger: routes, what survives (content, functions, routes, data contracts), and the target type (public/marketing or internal app/admin). The old look and the old layout are evidence and anti-reference; do not polish either. If a confirmed `03-user-journey.md` came from `ux-flow`, IA and routes do not survive by default: build its target menu trees, shell and containers, and add a redirect for every row of its "Current vs. target" table.
 
-**Variant.** Intake fixed one of two variants; the ledger records it.
+**A redesign changes structure, not only paint.** Recoloring, swapping fonts or restyling components on the old section order, grid and card stack is a reskin, and a reskin is not a finished R1 in the new world variant. Only the look-only variant allows it, and only when the user picked it at intake.
 
-- **New world** (default without a user journey): the R1 to R3 tables below as written.
-- **Structure only** (recommended after `ux-flow`): the current visual world stays. Requires a confirmed `03-user-journey.md`; without one, run `ux-flow` first. The differences are listed in "Structure-only variant" after R3.
+**Variant.** Intake fixed one of three variants; the ledger records it.
+
+- **New world** (default): a new look **and** a new structure. The R1 to R3 tables below as written. Structure comes from a confirmed `03-user-journey.md` when one exists (recommended: run `ux-flow` first), otherwise from R1 step 0 (Recompose). Ledgers written before this rule that say `new world` mean this variant.
+- **Structure only** (recommended after `ux-flow` when the look is fine): the current visual world stays. Requires a confirmed `03-user-journey.md`; without one, run `ux-flow` first. The differences are listed in "Structure-only variant" after R3.
+- **Look only** (opt-in, never the default): new tokens, type, color and component styling on the current layout and section order. Only when the user says the structure is fine. The ledger records the user's words. Differences in "Look-only variant" after R3.
 
 ### R1: Direction and build
 
 | # | Call | Notes |
 |---|---|---|
-| 1 | `Skill(skill: "frontend-design")` | A replacement world, not a variation of the old one. Name what is being discarded and why. |
-| 2 | (build) | Replace tokens and component styling route by route; keep behavior and data flow intact. With a user journey: restructure navigation, shells and containers to match it, and build every state it defines. |
+| 0 | Recompose (no skill) | **With a confirmed user journey:** list the journey's target layout per route (shell, section order, containers, the five states) and skip to row 1. **Without one:** for each route, write a structure table (current order of sections and containers, target order, what is merged, moved, demoted or dropped, and why, tied to the PRD or the users' main job) plus a low-fidelity ASCII wireframe of the target. Name what the old structure gets wrong. **Approval gate:** the user approves the target structure before any code. If the user says the structure is fine, stop and switch the ledger to the look-only variant. |
+| 1 | `Skill(skill: "frontend-design")` | A replacement world, not a variation of the old one. Name what is being discarded and why. The direction is designed for the approved target structure, not the old page. |
+| 2 | (build) | Build the approved structure and the new world together, route by route: reorder and regroup sections, replace containers and the component styling, and build every state the target defines. Keep behavior, API calls and data flow intact. |
 | 3 | `Skill(skill: "baseline-ui")` | |
-| 4 | `Skill(skill: "webapp-testing")` | Smoke check. |
+| 4 | `Skill(skill: "webapp-testing")` | Smoke check, plus "after" screenshots at the desktop viewport. |
+| 5 | Structure check (no skill) | Put before and after desktop screenshots side by side and compare them against the row 0 structure table. R1 is not done while any route still has its old section order and container stack, unless row 0 recorded that the route keeps it and why. Write the result in the ledger row. |
 
 ### R2: Copy and craft
 
@@ -121,7 +126,7 @@ For internal app or admin screens, skip rows 3 and 10 and say so in the ledger.
 
 ### R3: Audit and gate
 
-Run `gate-and-wrap-up.md` section "Final batch" with `--label after`, then put the before and after screenshots side by side in the report.
+Run `gate-and-wrap-up.md` section "Final batch" with `--label after`, then put the before and after screenshots side by side in the report, at all three viewports. Repeat the R1 structure check: for each route, name the structural changes visible in the pair (section order, containers, navigation). A route that shows only a color or type change fails R3 in the new world and structure-only variants.
 
 ### Structure-only variant
 
@@ -136,6 +141,19 @@ Rebuild information architecture, navigation, containers and states from `03-use
 Stop rule: a token, font or color change is out of scope in this variant. List it under "Open items" and offer a later `redesign` with a new world on the new structure.
 
 Wrap-up ADR: the navigation taxonomy and shell from the journey, and "visual world retained" with the reason.
+
+### Look-only variant
+
+New tokens, type, color, surfaces and component styling; the current layout, section order, containers and navigation stay. Allowed only when the user chose it at intake, in their own words (recorded in the ledger).
+
+| Batch | Change from the tables above |
+|---|---|
+| R1 | Row 0: record the current structure per route as "retained by user choice" and skip the approval gate. Row 5: check that the look changed on every route (tokens, type, surfaces, components), not the structure. |
+| R2, R3 | As written. |
+
+Stop rule: a change to section order, grid, containers or navigation is out of scope here. List it under "Open items" and offer `ux-flow`, then a new world redesign.
+
+Wrap-up ADR: the new visual world, and "structure retained by user choice" with the user's reason.
 
 ---
 
