@@ -191,7 +191,7 @@ project-studio calls other skills at fixed points in each chain. **None is requi
 | `writing-plans` | Optional, recommended | new-project N2 (delivery plan) | `npx skills add obra/superpowers -g -s writing-plans` |
 | `using-git-worktrees` | Optional | new-project N4, only if you want worktrees | `npx skills add obra/superpowers -g -s using-git-worktrees` |
 | `frontend-design` | Optional, recommended | baseline-ui BM and B1, redesign RM and R1 | `npx skills add anthropics/skills -g -s frontend-design` |
-| `ui-ux-pro-max` | Optional | mockup batch only (BM, RM): one labeled candidate | none listed; without it, `frontend-design` fills that slot |
+| `ui-ux-pro-max` | Optional | mockup batch only (BM, RM): one labeled candidate | `npm install -g ui-ux-pro-max-cli`, then `uipro init --ai claude --global` ([repo](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)) |
 | `baseline-ui` | Optional | B1, R1, refine F1 | `npx skills add ibelick/ui-skills -g -s baseline-ui` |
 | `copywriting` | Optional | B2, R2, F1 (point edits) | `npx skills add coreyhaines31/marketingskills -g -s copywriting` |
 | `copy-editing` | Optional | B2 (marketing), R2 | `npx skills add coreyhaines31/marketingskills -g -s copy-editing` |
