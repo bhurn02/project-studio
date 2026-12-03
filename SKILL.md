@@ -17,7 +17,7 @@ Each mode reads what earlier modes wrote when it exists: the PRD, `03-user-journ
 
 **`ui-ux-pro-max` stays out of every build chain in this skill.** It pulls designs toward its catalog of preset styles and palettes, so `frontend-design` sets the visual direction and each project gets its own look. Its one use is the optional mockup batch (BM, RM): it proposes one labeled candidate beside `frontend-design`'s, and it becomes the direction only when the user picks that card. Do not load it anywhere else, and never as a fallback.
 
-**Optional mockups (BM, RM).** In `baseline-ui` and in `redesign` (new world or look only), intake can turn on a mockup batch before the build: two to four candidate directions (`frontend-design`, plus one from `ui-ux-pro-max` when present) rendered on the same screen with the same real content, an approval gate where the user picks one, and a `DIRECTION.md` that B1 or R1 then applies to every screen in scope. Details in `references/mockups.md`.
+**Optional mockups (BM, RM).** In `baseline-ui` and in `redesign` (new world or look only), intake can turn on a mockup batch before the build: two to four candidate directions (`frontend-design`, plus one from `ui-ux-pro-max` when present) rendered on the same screen with the same real content, the board opened in the user's browser (each candidate page carries a switcher to the others), an approval gate where the user picks one, and a `DIRECTION.md` that B1 or R1 then applies to every screen in scope. Details in `references/mockups.md`.
 
 ## Bundled files (read when a step names them)
 

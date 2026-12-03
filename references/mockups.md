@@ -45,21 +45,29 @@ Fairness: equal fidelity for every card. If one candidate gets a detail (an icon
 1. **Directions.** Invoke `Skill(skill: "frontend-design")` for slots A, B (and D), then run `ui-ux-pro-max` for slot C. Screen each against the guardrails, then write the direction notes to the ledger.
 2. **Fonts.** Install each face from `@fontsource/*` (or the stack's local font route) and copy the `.woff2` files it needs into `docs/<slug>/mockups/fonts/`. A face that cannot be installed locally renders in the nearest system stack, and its card says `font not loaded: <name>`. No hosted font links, ever.
 3. **Render.** One self-contained file per candidate, `docs/<slug>/mockups/<slot>-<direction-slug>.html`: inline `<style>` with the tokens as CSS variables, `@font-face` pointing at `fonts/`, no scripts, no requests to other hosts. Then `docs/<slug>/mockups/index.html`, the board: each candidate's desktop screenshot side by side with its name, source skill, fonts, palette chips and the one-line rationale. Board copy names the source plainly ("frontend-design", "ui-ux-pro-max catalog preset").
+   - **Switcher on every candidate page.** Each candidate file opens with a switcher bar, `<nav class="mockup-switcher" aria-label="Mockups">`, above the frame: a link back to the board, one link per candidate (`A: <name>`, `B: <name>`, ...) with `aria-current="page"` on the one being viewed, and Previous and Next links that wrap around. It is plain links, no script, kept sticky at the top so it stays in reach while scrolling, and styled as neutral board chrome, not in the candidate's look. The user can then compare candidates without going back to the board. A mix (slot M) or a fresh round adds its links to every page's switcher and to the board.
 4. **Check and capture.** Serve the folder and audit every candidate at three viewports:
 
    ```bash
    python -m http.server 8765 --directory docs/<slug>/mockups    # background
    python <project-studio-dir>/scripts/viewport_audit.py --base http://localhost:8765 \
-     --route /a-<slug>.html --route /b-<slug>.html --route /c-<slug>.html --label mockups
+     --route /a-<slug>.html --route /b-<slug>.html --route /c-<slug>.html --label mockups \n     --ignore .mockup-switcher
    python <project-studio-dir>/scripts/rules_scan.py docs/<slug>/mockups
    ```
 
    Fix every failure in the mockups before the user sees them. Screenshots land in `.audit/project-studio/mockups/`; copy the desktop first-view of each into `docs/<slug>/mockups/shots/` for the board.
-5. **Pick (approval gate).** Give the board path and show the desktop screenshots. Ask with AskUserQuestion: one option per candidate (label `A: <name>`, description: source, type pairing, palette in words), plus "Other" for a mix or a rejection. Mark one as recommended only with a reason tied to the PRD's users, and keep the slots in A, B, C order whatever their source.
-   - **Mix** ("A's type with C's palette"): render it as slot M on the same frame, re-run step 4 on it, and ask again. At most two mix rounds, then ask for a pick among what exists.
+5. **Present (open the board for the user).** Screenshots that Claude reads with the Read tool are not shown to the user, so a path in the reply is not a presentation. Open the board in the user's default browser, from the project root:
+
+   ```bash
+   python -c "import pathlib, webbrowser; webbrowser.open(pathlib.Path('docs/<slug>/mockups/index.html').resolve().as_uri())"
+   ```
+
+   The board is self-contained, so no server is needed. Also give the board as a clickable link (the absolute path and its `file:///` URI) in case the browser did not open, and say what each card shows in one line. If the browser cannot be opened (a remote or headless session), say so and give the link only.
+6. **Pick (approval gate).** Ask only after the board is open. Ask with AskUserQuestion, with the board link in the question text, and add one option "Still reviewing" (description: "Keep the board open; ask me again when I say I'm ready"). When the user picks it, stop and wait for their next message instead of asking again. The other options: one per candidate (label `A: <name>`, description: source, type pairing, palette in words), plus "Other" for a mix or a rejection. Mark one as recommended only with a reason tied to the PRD's users, and keep the slots in A, B, C order whatever their source.
+   - **Mix** ("A's type with C's palette"): render it as slot M on the same frame, re-run step 4 on it, reopen the board (step 5), and ask again. At most two mix rounds, then ask for a pick among what exists.
    - **None fits:** one fresh round of new candidates, built from what the user disliked (recorded in their words). After that, ask for the closest one and refine it in B1 or R1.
-6. **Lock the direction.** Write `docs/<slug>/mockups/DIRECTION.md`, the direction contract: name, source, the user's reason in their words, every token with its value, the fonts and their files, spacing scale, radius, surfaces, motion character, signature detail, the chosen mockup path, and the rejected candidates with the user's reason for each. Unchosen mockups stay in the folder as history; they carry no approval. Ledger: `Direction: <slot> <name> (<source>), picked <ts>`. Add an ADR candidate for wrap-up.
-7. **Checkpoint** per `gate-and-wrap-up.md`: rules scan, ledger, commit the mockups folder (fonts included), then "Batch BM (or RM) is committed. Run `/clear`, then `/project-studio resume` to start Batch B1 (or R1)."
+7. **Lock the direction.** Write `docs/<slug>/mockups/DIRECTION.md`, the direction contract: name, source, the user's reason in their words, every token with its value, the fonts and their files, spacing scale, radius, surfaces, motion character, signature detail, the chosen mockup path, and the rejected candidates with the user's reason for each. Unchosen mockups stay in the folder as history; they carry no approval. Ledger: `Direction: <slot> <name> (<source>), picked <ts>`. Add an ADR candidate for wrap-up.
+8. **Checkpoint** per `gate-and-wrap-up.md`: rules scan, ledger, commit the mockups folder (fonts included), then "Batch BM (or RM) is committed. Run `/clear`, then `/project-studio resume` to start Batch B1 (or R1)."
 
 ## How the later batches use the pick
 
