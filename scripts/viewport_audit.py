@@ -27,6 +27,7 @@ Requires: pip install playwright && playwright install chromium
 import argparse
 import json
 import os
+import re
 import sys
 from urllib.parse import urlparse
 
@@ -168,7 +169,7 @@ def main() -> int:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for route in args.route:
-            slug = route.strip("/").replace("/", "-") or "home"
+            slug = re.sub(r"[^A-Za-z0-9._-]+", "-", route.strip("/")).strip("-") or "home"
             for w, h in VIEWPORTS:
                 ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
                 page = ctx.new_page()
