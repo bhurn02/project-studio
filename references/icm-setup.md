@@ -65,10 +65,13 @@ Get the timestamp once: `date "+%Y-%m-%d %H:%M:%S"` (PowerShell: `Get-Date -Form
 
 ### Memory map
 
+Layout: "Memory layout (layered, like a skill)" in `scaffold-templates.md`. Index files hold one line per item; detail goes to `decisions/`, `architecture/`, `log/` and `archive/`.
+
 | File | What goes in | Sources, in order |
 |---|---|---|
+| `00-index.md` | The files table, "Now" (active work, every `queued` decision with its target, open item count) and conventions (test data, gate). Written last, from the other five | the other memory files |
 | `01-architecture.md` | Product line and priorities, surfaces and routes with status, stack and versions, code structure, links to the project's product docs where they are | README, overview or architecture docs, manifests, route files, top-level folders |
-| `02-decisions.md` | ADRs the docs record (ADR files, "Decision" sections, design docs), with their original dates and a `Source:` line. Choices the code makes but no doc records (framework, database, auth, hosting) as `Proposed` and tagged `[inferred]` | ADR folders, design docs, changelogs, then the code |
+| `02-decisions.md` | Index rows (ADR, date, title, status, target) linking `decisions/ADR-NNN-<slug>.md`, one file per ADR the docs record (ADR files, "Decision" sections, design docs), with their original dates and a `Source:` line. Choices the code makes but no doc records (framework, database, auth, hosting) as `Proposed` and tagged `[inferred]` | ADR folders, design docs, changelogs, then the code |
 | `03-rules.md` | Rules the project already states, each with its source: existing `CLAUDE.md` and `AGENTS.md`, `.cursorrules`, other `.cursor/rules/*.mdc`, CONTRIBUTING, style guides; lint and format configs named, not copied. Then the guardrails, if chosen at intake | rule files first, then contributor docs |
 | `04-current-sprint.md` | Branch, the latest 15 commits summarized (`git log --oneline -15`), work in progress the docs name (TODO, roadmap "now", CHANGELOG "Unreleased"), open items, and the ledger section | git, then docs |
 | `05-backlog.md` | Later roadmap items, PRD non-goals and later phases, known issues, findings from the latest `docs/audit/` report, and the guardrail violations from the CDN check when the guardrails were chosen | roadmap and TODO docs, the audit report, I1's CDN check |
@@ -80,8 +83,14 @@ Get the timestamp once: `date "+%Y-%m-%d %H:%M:%S"` (PowerShell: `Get-Date -Form
 3. **Existing memory files:** keep every line the project wrote and its order. Add the template sections that are missing, fill the empty ones, and change a line only when the code contradicts it, after showing the change. Set the `Updated:` line to `<ts> (project-studio icm-setup)`. A file in another layout (for example `Last updated: 3/2/2025`) keeps its body; only the `Updated:` line is rewritten to the house format.
 4. **Extra files in `docs/memory/`** (the `info` row): read them as sources like any doc and cite them. Leave them in place. Never read `memory-bank/`, even when the docs point to it.
 5. **Product docs stay where they are.** Link them from `01-architecture.md` section 4 and from `CLAUDE.md` (I4). When there is no PRD, add an open item: "No PRD: `ux-flow`, `backend` and `docs` will read the code only."
-6. Add the ledger section to `04-current-sprint.md` (format in `intake.md` section 5) when it is not there yet.
-7. Run the rules scan with `--scaffold` on the memory files, read each once for leftover `<...>` placeholders, then checkpoint: `ICM setup I3: ICM memory from <n> sources`.
+6. **Flat files over the cap** (`icm_check.py` reports `oversized` or `flat layout`): split them, never summarize them away.
+   - Move content **verbatim** into detail files: each decision to `decisions/ADR-NNN-<slug>.md` (oldest first; status from its own Status line or the old index; `queued` when it is accepted and nothing shows it built, with the target it names), finished sprints and runs to `archive/`, batch-level notes to `log/YYYY-MM.md`, architecture sections to `architecture/<module>.md`. Each moved file starts with a `**Moved:** <ts> from <old path>, verbatim.` line.
+   - Rewrite the index file as one line per item linking the detail files.
+   - Carry every unchecked item and open item into the new sprint file or a backlog row; never leave one only in `archive/`.
+   - Prove nothing was lost: every non-empty line of the old file (from `git show HEAD:<path>`) appears in the new index or its detail files, headings excepted. Show the count (`0 missing`).
+   - Show the user the status column for the ADRs before writing the index; the `queued` rows are what the next batch must not miss.
+7. Add the ledger section to `04-current-sprint.md` (format in `intake.md` section 5) when it is not there yet.
+8. Run the rules scan with `--scaffold` on the memory files, read each once for leftover `<...>` placeholders, then checkpoint: `ICM setup I3: ICM memory from <n> sources`.
 
 ## 5. I4: Rules and ignore files
 

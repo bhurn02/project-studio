@@ -69,7 +69,7 @@ Run U1 (silent extraction from the locked PRD, blueprint proposal with law-cited
 **Load:** `scaffold-templates.md`.
 
 1. Get the timestamp once: `date "+%Y-%m-%d %H:%M:%S"` (PowerShell: `Get-Date -Format "yyyy-MM-dd HH:mm:ss"`).
-2. Create, in this order: `docs/memory/01` to `05`, `CLAUDE.md`, `.cursor/rules/icm-memory.mdc`, `.gitignore`, `.graphifyignore`, `.code-review-graphignore`.
+2. Create, in this order: `docs/memory/00-index.md` to `05`, `CLAUDE.md`, `.cursor/rules/icm-memory.mdc`, `.gitignore`, `.graphifyignore`, `.code-review-graphignore`.
 3. Fill every placeholder from the PRD, plan and ADRs. Pick the stack blocks that match the confirmed stack.
 4. For each target that already exists: show the difference, ask, then merge. Never drop the user's existing lines.
 5. Add the ledger section to `04-current-sprint.md` (format in `intake.md`).

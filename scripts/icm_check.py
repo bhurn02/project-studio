@@ -8,8 +8,11 @@ What it checks, from the project root:
 
   rules     CLAUDE.md, .cursor/rules/icm-memory.mdc (or another Cursor rule that loads
             docs/memory), and the legacy .cursorrules file
-  memory    docs/memory/01-architecture.md to 05-backlog.md, their `Updated:` timestamps,
-            and extra files in docs/memory. A pre-ICM memory-bank/ folder is never read
+  memory    docs/memory/00-index.md to 05-backlog.md, their `Updated:` timestamps and size
+            caps (layered layout: 00 and 03 at most 6 KB, the other indexes 10 KB), links in
+            the index files, the decision index (status vocabulary, targets, files, queued
+            rows listed under "Now" in 00-index.md), and extra files in docs/memory.
+            A pre-ICM memory-bank/ folder is never read
   ignores   .gitignore, .graphifyignore, .code-review-graphignore
   sources   doc folders (doc, docs, document, documents, documentation, any case) and root
             Markdown files that the memory files are built from
@@ -43,6 +46,7 @@ import subprocess
 import sys
 
 MEMORY_FILES = [
+    "00-index.md",
     "01-architecture.md",
     "02-decisions.md",
     "03-rules.md",
@@ -59,6 +63,15 @@ CLAUDE_HEADINGS = [
 ]
 
 GRAPH_COMMANDS = ["code-review-graph build", "graphify update ."]
+
+# Layered memory: files loaded every session stay small; indexes stay scannable.
+SIZE_CAPS = {"00-index.md": 6, "03-rules.md": 6}
+DEFAULT_CAP_KB = 10
+ALWAYS_LOADED = ["00-index.md", "03-rules.md"]
+DETAIL_DIRS = ["decisions", "architecture", "log", "archive"]
+STATUS = re.compile(r"^(proposed|accepted|queued|rejected|built [0-9a-f]{7,40}(, [0-9a-f]{7,40})*|superseded( by ADR-\d{3,})?)$")
+ADR_ROW = re.compile(r"^\|\s*\[(ADR-\d{3,})\]\(([^)]+)\)\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|\s*$")
+MD_LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 GITIGNORE_LINES = ["graphify-out/", ".code-review-graph/"]
 GRAPH_IGNORE_LINES = ["node_modules/", ".git/", "graphify-out/", ".code-review-graph/", ".env"]
@@ -117,8 +130,11 @@ def check_claude(root):
         if not any(key in h for h in headings):
             reasons.append("no section: " + name)
     for name in MEMORY_FILES:
-        if "docs/memory/" + name not in text:
-            reasons.append("does not load docs/memory/" + name)
+        if name in ALWAYS_LOADED:
+            if not re.search(r"^@docs/memory/" + re.escape(name) + r"\s*$", text, re.M):
+                reasons.append("does not @-import docs/memory/" + name + " (always loaded in the layered layout)")
+        elif "docs/memory/" + name not in text:
+            reasons.append("does not name docs/memory/" + name)
     for cmd in GRAPH_COMMANDS:
         if cmd not in text:
             reasons.append("wrap-up lacks `%s`" % cmd)
@@ -183,16 +199,74 @@ def check_memory(root, stale_days):
                     reasons.append("updated %s, last commit %s" % (updated, last))
             except ValueError:
                 reasons.append("`Updated:` date does not parse")
+        cap = SIZE_CAPS.get(name, DEFAULT_CAP_KB)
+        size_kb = len(text.encode("utf-8")) / 1024.0
+        if size_kb > cap:
+            reasons.append("oversized: %.1f KB, cap %d KB; move detail to %s and keep one line per item"
+                           % (size_kb, cap, ", ".join(d + "/" for d in DETAIL_DIRS)))
         if name == "04-current-sprint.md" and "## project-studio" not in text:
             detail = "no project-studio ledger section yet"
         else:
             detail = ""
         rows.append(row("memory", target, "outdated" if reasons else "ok", reasons, detail))
+    if os.path.isdir(mem) and not os.path.isfile(os.path.join(mem, "00-index.md")):
+        for r in rows:
+            if r["target"] == "docs/memory/00-index.md":
+                r["detail"] = "flat layout: add the index and split oversized files (icm-setup I3 rule 6)"
+    rows += check_layers(root)
     if os.path.isdir(mem):
         extra = sorted(n for n in os.listdir(mem) if n.endswith(".md") and n not in MEMORY_FILES)
         if extra:
             rows.append(row("memory", "docs/memory/ (other files)", "info",
                             detail=", ".join(extra)))
+    return rows
+
+
+def check_layers(root):
+    """Links in the index files and the decision index of the layered layout."""
+    mem = os.path.join(root, "docs", "memory")
+    if not os.path.isfile(os.path.join(mem, "00-index.md")):
+        return []
+    rows = []
+    broken = []
+    for name in MEMORY_FILES:
+        text = read(os.path.join(mem, name)) or ""
+        for link in MD_LINK.findall(text):
+            if re.match(r"^[a-z]+:", link) or link.startswith("#"):
+                continue
+            target = link.split("#", 1)[0]
+            if target and not os.path.exists(os.path.join(mem, target.replace("/", os.sep))):
+                broken.append("%s links %s" % (name, link))
+    rows.append(row("memory", "docs/memory links", "outdated" if broken else "ok",
+                    ["broken: " + b for b in broken]))
+
+    dec = read(os.path.join(mem, "02-decisions.md")) or ""
+    index = read(os.path.join(mem, "00-index.md")) or ""
+    now = index.split("## Now", 1)[1].split(chr(10) + "## ", 1)[0] if "## Now" in index else ""
+    reasons, listed, queued = [], set(), 0
+    for line in dec.splitlines():
+        m = ADR_ROW.match(line)
+        if not m:
+            continue
+        adr, path, status, target = m.group(1), m.group(2), m.group(5).strip(), m.group(6).strip()
+        listed.add(os.path.normpath(path))
+        if not os.path.isfile(os.path.join(mem, path.replace("/", os.sep))):
+            reasons.append("%s: file missing (%s)" % (adr, path))
+        if not STATUS.match(status):
+            reasons.append("%s: status `%s` is not in the vocabulary" % (adr, status))
+        if status == "queued":
+            queued += 1
+            if not target:
+                reasons.append("%s: queued without a Target" % adr)
+            if not re.search(r"(?<![-/\w])" + adr + r"(?![-\w])", now):
+                reasons.append("%s: queued but not listed under \"Now\" in 00-index.md" % adr)
+    ddir = os.path.join(mem, "decisions")
+    if os.path.isdir(ddir):
+        for fn in sorted(os.listdir(ddir)):
+            if fn.endswith(".md") and os.path.normpath("decisions/" + fn) not in listed:
+                reasons.append("decisions/%s has no row in 02-decisions.md" % fn)
+    rows.append(row("memory", "docs/memory decisions", "outdated" if reasons else "ok", reasons,
+                    "%d rows, %d queued" % (len(listed), queued)))
     return rows
 
 

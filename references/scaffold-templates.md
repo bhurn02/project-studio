@@ -19,13 +19,11 @@ Before using `Read`, `Grep`, `Glob`, or `Bash` to explore the codebase:
 ## Required Context & Documentation Hierarchy
 Read the active project memory and specification files before modifying code:
 
-### 1. ICM Memory & Code Rules
-- `docs/memory/01-architecture.md`
-- `docs/memory/02-decisions.md`
-- `docs/memory/03-rules.md`
-- `docs/memory/04-current-sprint.md`
-- `docs/memory/05-backlog.md`
-- `graphify-out/GRAPH_REPORT.md` (if present)
+### 1. ICM Memory & Code Rules (layered: index loaded, detail on demand)
+@docs/memory/00-index.md
+@docs/memory/03-rules.md
+
+Before the first change of a session, read `docs/memory/04-current-sprint.md` and search `docs/memory/02-decisions.md` for `queued` and for the current task or batch. Read `docs/memory/01-architecture.md` and `docs/memory/05-backlog.md` when the task touches structure or priorities, then open only the detail files (`decisions/`, `architecture/`, `log/`) the task needs. A skill's "read the ledger only" rule never replaces these reads. `graphify-out/GRAPH_REPORT.md` (if present) for graph context.
 
 ### 2. Product Specifications
 - `docs/<slug>/01-prd.md` (PRD v<version>)
@@ -55,9 +53,11 @@ Read the active project memory and specification files before modifying code:
 ## Session Wrap-Up Protocol
 Before completing any task or making a git commit, execute in order:
 1. Update core memory files in `docs/memory/`:
-   - Record completed items and active progress in `04-current-sprint.md`.
-   - Log new design choices in `02-decisions.md`.
-   - Update structural changes in `01-architecture.md`.
+   - `00-index.md` "Now": active work, queued decisions, conventions.
+   - `04-current-sprint.md`: one line per finished batch or task; detail goes to `log/YYYY-MM.md`; finished runs and sprints move to `archive/`.
+   - `02-decisions.md`: new decisions as `decisions/ADR-NNN-<slug>.md` plus one index row; set `built <commit>` on rows that shipped.
+   - `01-architecture.md`: structural changes in the matching `architecture/*.md`, and the module map when a module is added.
+   - Check: `python <project-studio-dir>/scripts/icm_check.py --strict` (memory rows must be ok).
 2. Run codebase graph updates at the project root:
    - `code-review-graph build`
    - `graphify update .`
@@ -88,11 +88,10 @@ alwaysApply: true
 - Standards: Review `03-rules.md` before generating code. <stack data-access rule, one line>
 
 # Context
-- `@docs/memory/01-architecture.md`
-- `@docs/memory/02-decisions.md`
+- `@docs/memory/00-index.md` (always: files, Now, conventions)
 - `@docs/memory/03-rules.md`
 - `@docs/memory/04-current-sprint.md`
-- `@docs/memory/05-backlog.md`
+- Index files read on demand: `docs/memory/01-architecture.md`, `docs/memory/02-decisions.md` (search `queued`), `docs/memory/05-backlog.md`; detail in `decisions/`, `architecture/`, `log/`.
 - `@graphify-out/GRAPH_REPORT.md`
 
 # Mission & Definition of Done
@@ -100,14 +99,68 @@ alwaysApply: true
 - Preserve architectural patterns and prevent breaking dependencies identified in the knowledge graph.
 - Session Wrap-Up Protocol: Before completing any task or making a git commit, execute the following steps in order:
   1. Update core memory files in `docs/memory/`:
-     * Record completed items and active progress in `04-current-sprint.md`.
-     * Log new design choices in `02-decisions.md`.
-     * Update structural changes in `01-architecture.md`.
+     * Update `00-index.md` "Now"; one line per batch in `04-current-sprint.md` with detail in `log/`.
+     * New decisions as `decisions/ADR-NNN-<slug>.md` plus a row in `02-decisions.md`; set `built <commit>` when shipped.
+     * Structural changes in the matching `architecture/*.md`, and the module map in `01-architecture.md`.
   2. Run codebase graph updates:
      * `code-review-graph build`
      * `graphify update .`
 - Performance Rule: NEVER run full graph updates during active coding sessions. Only run update commands at the project root during the final wrap-up step.
 ````
+
+---
+
+## Memory layout (layered, like a skill)
+
+Index files hold one line per item and link to detail files. Only `00-index.md` and `03-rules.md` load every session; the rest open when the task needs them. `icm_check.py` enforces the caps and links.
+
+| Layer | Files | Cap |
+|---|---|---|
+| Always loaded | `00-index.md`, `03-rules.md` (both `@`-imported in `CLAUDE.md`) | 6 KB each |
+| Indexes, read at task start | `01-architecture.md`, `02-decisions.md`, `04-current-sprint.md`, `05-backlog.md` | 10 KB each |
+| Detail, on demand | `decisions/ADR-NNN-<slug>.md`, `architecture/<module>.md`, `log/YYYY-MM.md`, `archive/*.md` | none |
+
+Rules: an index entry is one line; when it needs more, write the detail file and link it. Decision status is one of `proposed` · `accepted` (in force, nothing pending) · `queued` (accepted, not built; needs a Target, and appears under "Now" in `00-index.md`) · `built <commit>` · `superseded by ADR-NNN` · `rejected`. A scaffold starts with empty `decisions/`, `architecture/`, `log/` and `archive/` folders only when they get a first file.
+
+---
+
+## docs/memory/00-index.md
+
+```markdown
+# 00 Memory Index (always loaded)
+
+**Updated:** <ts>
+**How it works:** like a skill. This file and `03-rules.md` load every session through `CLAUDE.md`. The index files below hold one line per item; detail files open only when the task touches them.
+
+## Files
+
+| File | Holds | Read when |
+|---|---|---|
+| [01-architecture.md](01-architecture.md) | Overview, surfaces, module map to `architecture/*.md` | Adding, moving or connecting modules, routes, tables, shared libs |
+| [02-decisions.md](02-decisions.md) | ADR index with Status and Target, files in `decisions/` | Changing behavior or structure; starting a batch (search `queued`) |
+| [03-rules.md](03-rules.md) | Engineering rules and the pre-merge gate | Always loaded |
+| [04-current-sprint.md](04-current-sprint.md) | Active goals, project-studio ledger (one line per batch), open items | Session start, before any change |
+| [05-backlog.md](05-backlog.md) | Future work by priority | Picking the next task; deferring work |
+| `log/YYYY-MM.md` | Batch-level work detail | A ledger row links there |
+| `archive/` | Closed sprints and finished or superseded runs | History questions only |
+
+## Now
+
+- **Active:** <current task or batch, one line>
+- **Queued decisions:** <ADR-NNN title → target, one line each, or "none">
+- **Open items:** <count> in `04-current-sprint.md`
+
+## Conventions
+
+- **Test data:** <the period, account or fixture checks must use, or "none yet">
+- **Gate:** <gate commands>
+
+## Writing memory
+
+- **Layers:** index files stay short (00 and 03 under 6 KB, 01, 02, 04, 05 under 10 KB); a line that needs more than one line becomes a link to a detail file.
+- **Decisions:** new file `decisions/ADR-NNN-<slug>.md` plus one row in `02-decisions.md`, statuses as in the layout table.
+- **Wrap-up:** update Now, set ADR statuses that shipped, one line per batch in the ledger with detail in `log/`, move finished runs and sprints to `archive/`, then `icm_check.py --strict` and the graph rebuild.
+```
 
 ---
 
@@ -119,6 +172,7 @@ alwaysApply: true
 **Product:** <Product> · <one-line positioning from the PRD>
 **Updated:** <ts> (initial scaffold)
 **PRD:** `docs/<slug>/01-prd.md` · **Plan:** `docs/<slug>/02-delivery-plan.md` · **Journey:** `docs/<slug>/03-user-journey.md`
+**Read when:** before a change that adds, moves or connects modules, routes, tables or shared libraries. Open the module file the task touches.
 
 ---
 
@@ -148,6 +202,12 @@ alwaysApply: true
 <top-level folders and what each owns>
 ```
 
+## Module map
+
+| Module | Holds | File |
+|---|---|---|
+| <module> | <one line> | added as `architecture/<module>.md` once its notes outgrow one line |
+
 ## 4. Related Memory & Specs
 
 - Decisions: `docs/memory/02-decisions.md`
@@ -161,34 +221,30 @@ alwaysApply: true
 ## docs/memory/02-decisions.md
 
 ```markdown
-# <Product> Architecture Decision Records
+# <Product> Decisions (index)
 
 **Updated:** <ts> (initial ADR set from the PRD)
-**Order:** product priority first, then platform and constraints
-**Status legend:** Proposed · Accepted · Superseded (by ADR-NNN)
+**Read when:** before changing behavior, structure or a rule; before starting a batch (search the Status column for `queued`).
+**Detail:** one file per decision in `decisions/`. Open only the rows the task touches.
 
----
+**Status vocabulary:** `proposed` · `accepted` (in force, nothing pending) · `queued` (accepted, not built; Target names the batch or backlog id, and the row is listed in `00-index.md` "Now") · `built <commit>` · `superseded by ADR-NNN` · `rejected`.
 
-## ADR-001: <Decision title>
+| ADR | Date | Title | Status | Target |
+|---|---|---|---|---|
+| [ADR-001](decisions/ADR-001-<slug>.md) | <ts date> | <title> | accepted | |
+```
 
-| Field | Value |
-|-------|-------|
-| Status | Accepted |
-| Date | <ts> |
+## docs/memory/decisions/ADR-NNN-slug.md
 
-**Decision:** <what was decided, in one paragraph>
+```markdown
+# ADR-001: <Decision title>
 
-**Rationale:** <why, including the alternatives that lost>
+**Date:** <ts> · **Status:** accepted · **Target:** <batch or backlog id, for queued only>
 
-**Consequences:** <what this makes easier, harder, or forbidden>
-
----
-
-## Decision Index (priority order)
-
-| ADR | Title | Status |
-|---|---|---|
-| ADR-001 | <title> | Accepted |
+- **Context:** <the problem, with the evidence>
+- **Decision:** <what was decided, in one paragraph>
+- **Rejected:** <alternatives that lost, and why>
+- **Consequences:** <what this makes easier, harder, or forbidden>
 ```
 
 ---
@@ -225,7 +281,7 @@ alwaysApply: true
 ## 4. Documentation & Memory
 
 1. Timestamps use `YYYY-MM-DD HH:mm:ss`.
-2. Every decision with a real alternative becomes an ADR in `02-decisions.md`.
+2. Every decision with a real alternative becomes `decisions/ADR-NNN-<slug>.md` plus one row in `02-decisions.md`; an accepted decision not built yet is `queued` with a Target and is listed under "Now" in `00-index.md`.
 
 ## 5. Knowledge Graph & Session Wrap-Up
 
@@ -249,6 +305,7 @@ alwaysApply: true
 
 **Updated:** <ts>
 **Branch:** <branch>
+**Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
 ---
 
@@ -264,7 +321,11 @@ alwaysApply: true
 
 ## project-studio
 
-<ledger section, format in intake.md>
+<ledger section, format in intake.md; batch rows stay one line, detail goes to `log/YYYY-MM.md`>
+
+## Open items
+
+- <one line each; longer notes link to `log/`>
 
 ## Guardrails
 

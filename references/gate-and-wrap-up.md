@@ -37,7 +37,7 @@ Every hit in 1, 2 and 4 is a failure: fix it before the checkpoint. A hit in 3 w
 ## Checkpoint (end of every batch)
 
 1. Rules scan clean.
-2. Update the ledger table row: status `done`, notes on what changed, rejected suggestions.
+2. Update the ledger table row: status `done`, a one-line note, rejected suggestions. Write the batch detail to `docs/memory/log/YYYY-MM.md` and link it from the note. Set `built <commit>` on any ADR row this batch shipped and drop it from "Now" in `00-index.md`.
 3. Stage the batch's files by name (no `git add -A`) and commit: `<Mode> <batch id>: <what changed>`. End the message with the attribution lines the session requires.
 4. Ask before pushing. Push only when the user says yes for this branch.
 5. Tell the user, in one line: "Batch <id> is committed (<hash>). Run `/clear`, then `/project-studio resume` to start Batch <next>." Then stop.
@@ -50,6 +50,7 @@ On `/project-studio resume` (or "continue project-studio"):
 
 1. Read the `## project-studio` section of `docs/memory/04-current-sprint.md`. If it is missing, run the intake again. The **active run** is the one at the top of the section (its `Mode / track` line and batch table); `### Parked run` and `### Earlier run` subsections below it are history (`intake.md`, "Ledger already has a run"). If the active run is finished and a parked run exists, say so in one line and offer to resume the parked run. `### Superseded run` subsections are never resumed. Sections outside `## project-studio` (handoff notes, older "next session" lists, "resume here" lines) do not decide the next batch, even when they look newer or say "resume": the active run's batch table does. When such a note contradicts the table, follow the table and close the note as `intake.md` 4a "Same mode, restart" says.
    - Before restating, check the active run's `Open items` against its batch notes and git log: drop or tick items a later batch already finished, so the recap reflects the data.
+   - **Work routed to a batch from outside the table.** Search `docs/memory/02-decisions.md` and `05-backlog.md` for the next batch's id (for example `R3`, `in R3`, `project-studio R3`) and for `Status: accepted, not built`. Any hit that names the batch is part of that batch's scope: add it to the batch's ledger row before starting, and list it in the one-line restatement. Decisions logged between sessions do not edit the table themselves, so the table alone under-reports the batch.
    - When the user names a different mode with `resume` (for example `/project-studio resume backend`), do not start it from resume: run the intake for that mode, which handles the open run.
 2. Load only the reference the next open batch names. Batch IDs: N1 to N5 (`new-project.md`), U1 and U2 (`ux-flow.md`), B0 to B3, R1 to R3, F1 and F2 (`ui-chains.md`), BM and RM (`mockups.md`), A1 to A3 (`audit.md`), D1 to D4 (`docs.md`), S0 to S3 including S2a ... and S2.1 ... (`backend.md`), I1 to I5 (`icm-setup.md`).
 3. Restate mode, track, and next batch in one line, and start it. Do not re-ask questions the ledger answers.
@@ -106,7 +107,9 @@ On `/project-studio resume` (or "continue project-studio"):
 
 Per the project's `CLAUDE.md` Session Wrap-Up Protocol, in order:
 
-1. `docs/memory/04-current-sprint.md`: completed items with `YYYY-MM-DD HH:mm:ss` timestamps; mark the project-studio ledger done.
-2. `docs/memory/02-decisions.md`: a new ADR for each design or architecture choice made in this run (for example the visual direction from `frontend-design` or the mockup pick with its source and the user's reason, a redesign replacing the old world, the B0 sample-data boundary, the shell and navigation taxonomy from `ux-flow`). Update the Decision Index.
-3. `docs/memory/01-architecture.md`: new routes, shells, token files, copy modules, scripts, and a link to `docs/<slug>/03-user-journey.md` when `ux-flow` ran, to the audit report when `audit` ran, to the guide index or manual when `docs` ran, and to `04-domain-model.md`, `05-api-contracts.md`, the backend assessment and `.layers.json` when `backend` ran. An `audit` run adds no ADRs (it decides nothing); it adds its suggested fixing order to `05-backlog.md` when that file exists.
+0. `docs/memory/00-index.md`: rewrite "Now" (active work, queued decisions, conventions such as test data).
+1. `docs/memory/04-current-sprint.md`: completed items with `YYYY-MM-DD HH:mm:ss` timestamps, one line each, detail in `log/`; mark the project-studio ledger done.
+2. `docs/memory/02-decisions.md`: a new `decisions/ADR-NNN-<slug>.md` plus index row for each design or architecture choice made in this run (for example the visual direction from `frontend-design` or the mockup pick with its source and the user's reason, a redesign replacing the old world, the B0 sample-data boundary, the shell and navigation taxonomy from `ux-flow`). Update the Decision Index.
+3. `docs/memory/01-architecture.md` (module map) and the matching `architecture/*.md`: new routes, shells, token files, copy modules, scripts, and a link to `docs/<slug>/03-user-journey.md` when `ux-flow` ran, to the audit report when `audit` ran, to the guide index or manual when `docs` ran, and to `04-domain-model.md`, `05-api-contracts.md`, the backend assessment and `.layers.json` when `backend` ran. An `audit` run adds no ADRs (it decides nothing); it adds its suggested fixing order to `05-backlog.md` when that file exists.
+3b. `python <project-studio-dir>/scripts/icm_check.py --strict`: every memory row `ok` (sizes, links, queued decisions listed in Now). Fix what it names before the graphs.
 4. Graphs, once, at the project root: `code-review-graph build`, then `graphify update .`. Never during active work. `icm-setup` builds them in I5 step 1 and skips this step. Both commands parse code locally with no AI; never swap in `graphify extract` or `graphify label` here.

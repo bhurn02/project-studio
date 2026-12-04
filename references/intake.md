@@ -185,9 +185,13 @@ When `docs/memory/04-current-sprint.md` already has a `## project-studio` sectio
 - **Mockups:** off | on (BM or RM, <n> candidates); after the pick: `Direction: <slot> <name> (<source>), picked <ts>`
 - **Companions:** found <list>; fallback <list>
 
+- **Routed in:** <ADR or backlog ids whose Target is a batch of this run, found by the resume search, or none>
+
 | Batch | Status | Commit | Notes |
 |---|---|---|---|
 | <id> | pending | | |
+
+Notes stay one line (about 150 characters). Batch detail (what changed, checks, screenshots) goes in `docs/memory/log/YYYY-MM.md` under a heading for the run, and the note links to it. When the run finishes, it stays as the active section until the next run starts; then it moves to `archive/` with one line left in the sprint file.
 
 **Rejected suggestions:** <skill: suggestion, rule it broke>
 **Open items:** <list>
