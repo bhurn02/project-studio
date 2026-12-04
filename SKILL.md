@@ -151,7 +151,7 @@ Read the PRD, specs, `docs/<slug>/03-user-journey.md` (when present, it fixes th
 | BM Mockups (optional) | `frontend-design` (2 or 3 candidates), `ui-ux-pro-max` (1 labeled candidate), `viewport_audit.py`, then the user picks one (**approval gate**) and `DIRECTION.md` is written |
 | B1 Design and build | `frontend-design` (extends the picked direction when BM ran), `baseline-ui`, `webapp-testing` smoke check |
 | B2 Copy and craft | `copywriting`, `copy-editing` + `cro` (marketing), `impeccable init` (if not initialized), `impeccable document` (writes DESIGN.md from the B1 build), `impeccable clarify`, `impeccable critique`, `impeccable polish`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata` (marketing), `web-design-guidelines` |
-| B3 Audit and gate | `webapp-testing` (3 viewports), `systematic-debugging`, `verification-before-completion` |
+| B3 Audit and gate | Test data named per route, `webapp-testing` (3 viewports, populated plus Empty captures), `systematic-debugging`, `verification-before-completion` |
 
 ## Mode 3: `redesign`
 
@@ -168,7 +168,7 @@ Three variants, fixed at intake and recorded in the ledger: **new world** (defau
 | RM Mockups (optional; new world and look only) | Recompose (R1 row 0, **approval gate**), then candidate directions on the approved structure from `frontend-design` and `ui-ux-pro-max`, the user's pick (**approval gate**), `DIRECTION.md` |
 | R1 Recompose, direction and build | Recompose (target structure, **approval gate**; done in RM when it ran), `frontend-design` (new visual world for that structure, or the RM pick extended), `baseline-ui`, `webapp-testing` smoke check, structure check (before vs after) |
 | R2 Copy and craft | `copywriting`, `copy-editing`, `cro` (marketing targets only), `impeccable init` (if not initialized), `impeccable document` (replaces DESIGN.md with the new world), `impeccable critique`, `impeccable polish`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata` (marketing targets only), `web-design-guidelines` |
-| R3 Audit and gate | `webapp-testing` (before/after at 3 viewports), `systematic-debugging`, `verification-before-completion` |
+| R3 Audit and gate | Test data named per route, `webapp-testing` (before/after at 3 viewports, populated plus Empty captures), `systematic-debugging`, `verification-before-completion` |
 
 ## Mode 4: `refine`
 
@@ -179,7 +179,7 @@ Inspect the target routes and components and capture "before" screenshots. Refin
 | Batch | Skills |
 |---|---|
 | F1 Polish | `impeccable init` (if not initialized), `impeccable` (polish, plus `audit`, `typeset`, `layout` spacing-only as findings call for), `baseline-ui`, `copywriting` (point edits only) |
-| F2 Fix and audit | `fixing-accessibility`, `fixing-motion-performance`, `web-design-guidelines`, `webapp-testing` (before/after diff), `systematic-debugging`, `verification-before-completion` |
+| F2 Fix and audit | `fixing-accessibility`, `fixing-motion-performance`, `web-design-guidelines`, `webapp-testing` (before/after diff, populated plus Empty captures from the named test data), `systematic-debugging`, `verification-before-completion` |
 
 ## Mode 5: `ux-flow` (User Journey & Low-Fidelity Wireframing)
 
@@ -203,7 +203,7 @@ The intake fixes the areas (structure and flows, UI and visual rules, accessibil
 | Batch | Goal | Skills |
 |---|---|---|
 | A1 Static review | Code, docs and rules findings, no running app. Writes only the ledger. | `rules_scan.py`, `impeccable` (audit, findings only), `fixing-accessibility` (findings only), `web-design-guidelines` |
-| A2 Runtime review | `viewport_audit.py` at 3 viewports, screenshot review, five-state triggers, release-gate commands run read-only | `webapp-testing`, `fixing-motion-performance` (findings only) |
+| A2 Runtime review | Test data named per route, `viewport_audit.py` at 3 viewports (populated plus Empty captures), screenshot review, five-state triggers, release-gate commands run read-only | `webapp-testing`, `fixing-motion-performance` (findings only) |
 | A3 Report and hand off | Write the report, checkpoint, then offer the fixing modes in the order the findings call for | none |
 
 ## Mode 7: `docs` (README, guides, SOPs, manual)
@@ -262,7 +262,7 @@ The `new-project` working setup for a project that already has code, whether it 
 **Load:** `references/gate-and-wrap-up.md` at the end of each batch.
 
 - **End of every batch:** run the rules scan, update the ledger, commit the batch, and ask before pushing. Then tell the user: "Batch <id> is committed. Run `/clear`, then `/project-studio resume` to start Batch <next>." On `resume`, read the ledger section first and continue from the next open batch.
-- **Final batch of a UI mode:** the release gate (`tsc --noEmit`, lint, tests, build, or the stack's equivalents) must pass with real output shown. Offer the built-in `/code-review` on the branch diff before the final commit.
+- **Final batch of a UI mode:** the release gate (`tsc --noEmit`, lint, tests, build, or the stack's equivalents) must pass with real output shown. Before the viewport audit, name the test data per route (period, filters, record) from the ledger's `Test data:` line, asking once and recording it when missing. Every data-driven route needs a populated capture plus the Empty capture; a route captured only empty fails the gate, and the screenshot review checks the layout with real data (gaps between stacked panels, uneven columns, long tables pushing siblings). Offer the built-in `/code-review` on the branch diff before the final commit.
 - **Final batch of `backend` (S3):** the same release gate, plus `scripts/layer_check.py` clean and every port's contract suite green against every adapter.
 - **`icm-setup`:** no release gate, since it changes no source. I5 ends when `icm_check.py` prints `icm check: current`, and it builds the graphs itself, so its wrap-up does not rebuild them.
 - **`audit` and `docs`:** no release gate, since neither changes the app. `audit` runs the gate commands as evidence and reports their results as findings. `docs` ends with the asset check and the fact-check summary from `docs.md`.

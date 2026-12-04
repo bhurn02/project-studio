@@ -1,6 +1,6 @@
 # project-studio decisions
 
-**Updated:** 2026-12-03 13:35:13
+**Updated:** 2026-12-04 10:28:54
 
 | ID | Decision | Why |
 |---|---|---|
@@ -36,3 +36,4 @@
 | D-030 | Mode 9 is named `icm-setup` (renamed from `adopt` before release; reference file `references/icm-setup.md`) | Owner: `adopt` did not say what the mode does; `icm-setup` names its output and fits both a missing and an outdated setup |
 | D-031 | Amends D-006: `ui-ux-pro-max` may propose one labeled candidate in the optional mockup batch (BM, RM); it stays out of every build chain, is never a fallback, and becomes the direction only when the user picks its card | D-006 was a temporary exclusion while the owner tested which skill produced more distinct and fitting designs. With a mockup stage, the end user compares them directly, so the owner brought `ui-ux-pro-max` back (2026-12-03). One labeled, guardrail-screened card keeps presets from slipping in unseen |
 | D-032 | Mockups are an optional batch (BM in `baseline-ui` after B0, RM in `redesign` new world and look only, opening with Recompose), not a new mode: same screen, same real content and structure for every candidate, rendered as self-contained offline HTML, audited with `viewport_audit.py`, picked at an approval gate, and locked in `docs/<slug>/mockups/DIRECTION.md` that B1 or R1 applies to every screen in scope | A new mode would cost description budget and duplicate the UI chains; a fixed frame makes the look the only variable, so the pick is fair. HTML over image comps keeps it offline and runnable without image generation; impeccable's own comp board stays available inside its own runs |
+| D-033 | The final UI gate and audit A2 capture every data-driven route with named test data (period, filters, record, kept in the ledger's `Test data:` line) and need a populated capture plus the Empty capture; all-empty captures fail the gate | An empty render passes every geometry check while hiding the faults real content causes (gaps between stacked panels, uneven columns, long tables pushing siblings); recording the data in the ledger lets resume and later runs capture the same state |

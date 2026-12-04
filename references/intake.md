@@ -180,6 +180,7 @@ When `docs/memory/04-current-sprint.md` already has a `## project-studio` sectio
 - **Scope:** <routes or deliverables>
 - **Binding constraints:** <list or none>
 - **User journey:** `docs/<slug>/03-user-journey.md` (<ts>) | none
+- **Test data:** per route in scope: period, filters, record (for example `/reports: March 2026, all sites, invoice INV-1042`), `n/a (static)` for routes with no data, or `not set` (the final gate or A2 asks once and fills it in)
 - **impeccable initialized:** yes | no (init runs in <batch>)
 - **Mockups:** off | on (BM or RM, <n> candidates); after the pick: `Direction: <slot> <name> (<source>), picked <ts>`
 - **Companions:** found <list>; fallback <list>

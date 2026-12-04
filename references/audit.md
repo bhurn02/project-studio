@@ -68,6 +68,7 @@ Every finding in this area names `backend` (Untangle track) as the fixing mode, 
 
 Skip any part the intake ruled out, and say which in the report.
 
+0. **Test data:** name the data each route in scope is captured with (period, filters, record), from the ledger's `Test data:` line. If it is missing or does not cover a route, ask once for every uncovered route and write the answer to the ledger (the ledger is inside the write boundary). The populated data rule in `gate-and-wrap-up.md` step 0 applies: every data-driven route gets at least one Populated capture plus the Empty capture. When only empty renders can be reached, the runtime review of that route is incomplete: record it as a finding ("populated state not reviewed: no test data") instead of reporting the layout as clean.
 1. Start the app as the intake confirmed (through `webapp-testing`'s `with_server.py` when found; otherwise in the background yourself), then:
 
    ```bash
@@ -75,7 +76,7 @@ Skip any part the intake ruled out, and say which in the report.
    ```
 
    The platform notes in `gate-and-wrap-up.md` apply (`MSYS_NO_PATHCONV=1` in Git Bash, `--base` for non-Node stacks, `--ignore` for dev toolbars). Add `--click` states for every button that opens, expands or docks something and `--bottom-bar` for sticky bars (`gate-and-wrap-up.md`, "Interaction states"), and `--storage-state` behind a sign-in. Its failures are findings, not something to fix.
-2. **Look at every screenshot** with the Read tool. Record weak hierarchy, text on busy backgrounds, screens that read as a template, and anything the geometry checks cannot see.
+2. **Look at every screenshot** with the Read tool. Record weak hierarchy, text on busy backgrounds, screens that read as a template, and anything the geometry checks cannot see. On populated captures, also record layout faults that only real data shows: gaps between stacked panels, uneven columns, and long tables or lists pushing sibling panels down instead of scrolling inside their container (`gate-and-wrap-up.md`, "Layout with real data").
 3. **Five states:** for each route in scope, try to trigger Loading, Empty, Inline Error and Permission-Restricted (sample data, a bad input, a lower-privileged role). Each state you could not reach is listed, not guessed.
 4. **Release-gate commands** from `gate-and-wrap-up.md` for the stack (types, lint, tests, and build if agreed). Record each command's pass or fail with the first relevant lines of output. A missing script is a finding.
 

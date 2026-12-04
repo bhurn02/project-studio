@@ -61,6 +61,10 @@ On `/project-studio resume` (or "continue project-studio"):
 
 `backend` S3 uses steps 4 to 7 below (release gate, `/code-review`, verify, wrap-up) and skips the viewport audit unless S2 rewired screens. It adds `python <project-studio-dir>/scripts/layer_check.py` (must print `layer check: clean`) and the contract suites against every adapter, as `backend.md` section 11 lists.
 
+0. **Test data.** Before the viewport audit, name the data each route in scope is captured with: the period, the filters, and the record (for example "March 2026, all sites, invoice INV-1042"). Read it from the ledger's `Test data:` line. If the line is missing or does not cover a route, ask once, in one question for every uncovered route, and write the answer to the ledger before capturing. A route that shows no data (a static page, a settings form) is recorded as `n/a (static)`.
+
+   **Populated data rule.** Every data-driven route needs at least one capture in the Populated state (the named data loaded, rows and panels filled) plus the Empty-state capture. A run where every capture of a data-driven route shows an empty state, a zero-row table or placeholder panels fails the gate: an empty screen hides the layout faults that only real content shows. When no populated data can be reached (no seed, no sample rows), stop and say so; the gate stays open until the data exists, never passed on an empty render.
+
 1. **Viewport audit** with `webapp-testing`'s server helper:
 
    ```bash
@@ -82,6 +86,8 @@ On `/project-studio resume` (or "continue project-studio"):
 
    A shift you see in a screenshot is a finding to reproduce, never a capture artifact.
 2. **Look at every screenshot** with the Read tool. The script checks geometry; only looking catches a weak hierarchy, text on a busy background, or a screen that reads as a template. When `03-user-journey.md` exists, also check each route in scope against it: its menu entries and shell, and its five states (trigger Empty and Inline Error through the UI or sample data where you can; list states you could not trigger).
+
+   **Layout with real data.** On every populated capture, check what an empty render cannot show: gaps between stacked panels (a short panel next to a tall one leaving dead space below it), uneven columns (cards or grid columns of different heights or widths that should match), and long tables or lists pushing sibling panels down or off screen instead of scrolling inside their container. Each one is a failure for step 3, the same as a geometry check. In the summary, name for each route the screenshot that shows it populated.
 3. **Failures:** invoke `Skill(skill: "systematic-debugging")`. Reproduce, find the root cause, fix it, re-run the audit. No magic margins to hide a collision.
 4. **Release gate**, by stack. All must pass, with the real output shown:
 
@@ -93,7 +99,7 @@ On `/project-studio resume` (or "continue project-studio"):
 
    A missing script (for example no `test` script yet) is reported as missing, never as passing.
 5. **Offer `/code-review`** on the branch diff: "Run `/code-review` on this branch before the final commit?" Apply confirmed findings, then re-run the gate.
-6. **Verify:** invoke `Skill(skill: "verification-before-completion")`. Claim done only with the evidence in hand: audit summary, screenshot paths, gate output.
+6. **Verify:** invoke `Skill(skill: "verification-before-completion")`. Claim done only with the evidence in hand: audit summary, screenshot paths (with the populated capture per data-driven route), gate output.
 7. **Wrap-up** (below), then the final checkpoint commit.
 
 ## Wrap-up (end of every mode)

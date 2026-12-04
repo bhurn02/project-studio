@@ -1,6 +1,6 @@
 # project-studio current sprint
 
-**Updated:** 2026-12-03 13:35:13
+**Updated:** 2026-12-04 10:28:54
 **Branch:** main · **Latest release tag:** v1.0.1 (README changes after it are on main only)
 
 ## Done so far
@@ -25,6 +25,8 @@
 - 2026-12-03 09:08:33: owner review of the new mode. Renamed `adopt` to `icm-setup` (D-030). The mode never reads a pre-ICM `memory-bank/` folder and keeps it out of both graphs (D-029). Made explicit that the only Cursor rule it writes is `.cursor/rules/icm-memory.mdc`, never a root `.cursorrules`. Committed and pushed to main.
 
 - 2026-12-03 13:35:13: optional mockup batch for `baseline-ui` (BM, after B0) and `redesign` (RM, new world and look only, opening with Recompose), D-031 and D-032. Two to four candidate looks (`frontend-design` A and B, one labeled `ui-ux-pro-max` candidate C, or a third `frontend-design` direction when it is missing) rendered as offline HTML on one real screen plus a kit strip, audited with `viewport_audit.py`, picked by the user at an approval gate (mix and fresh rounds capped), locked in `docs/<slug>/mockups/DIRECTION.md`, then applied to every screen by B1 or R1 and checked in B3 or R3. New `references/mockups.md`; edited `SKILL.md` (description 1019/1023, ui-ux-pro-max paragraph, bundled files, companions, fallbacks, Modes 2 and 3 tables, Finish), `ui-chains.md`, `intake.md` (evidence row, second-round questions, ledger line), `gate-and-wrap-up.md` (resume IDs, ADR example), README. No real run yet. README lists its install from github.com/nextlevelbuilder/ui-ux-pro-max-skill (MIT).
+
+- 2026-12-04 10:28:54: populated data rule for the final UI gate (B3, R3, F2) and audit A2 (D-033). Before the viewport audit the run names the test data per route (period, filters, record) from a new ledger line `Test data:`, asking once and writing it when missing. Every data-driven route needs a populated capture plus the Empty capture; a route captured only empty fails the gate (in `audit` it becomes a finding). Screenshot review checks layout with real data: gaps between stacked panels, uneven columns, long tables pushing siblings. Edited `SKILL.md`, `gate-and-wrap-up.md` (step 0, step 2), `audit.md` (A2 step 0, step 2), `intake.md` (ledger template). No real run yet.
 
 ## Next steps (in order)
 
