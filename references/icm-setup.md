@@ -10,6 +10,8 @@
 
 What it never does: write product docs (PRD, user journey, delivery plan; that is `new-project`), move, rename or rewrite the project's docs (memory files point at them where they are), change source code, run anything that needs an AI model to build the graphs, or read a `memory-bank/` folder (a pre-ICM memory format: not a source, never opened, never imported, kept out of the graphs).
 
+**Memory folder:** the project's memory folder is the first of `docs/memory/`, `documents/memory/`, `documentation/memory/` or `documentations/memory/` that holds memory files (`icm_check.py` prints it on the `memory folder` row; `--memory-dir` overrides). Every `docs/memory/` below means that folder. Keep it where it is; a project with none gets `docs/memory/`. When the check reports a second memory folder, list it in the I1 plan and ask which one is live; never merge or delete either without a yes.
+
 Batches in order: I1, I2, I3, I4, I5. Checkpoint (see `gate-and-wrap-up.md`) after I3, I4 and I5. When the project has no `docs/memory/04-current-sprint.md` yet, the ledger lives in the conversation until I3 writes it; stay in the session through I3. When the file exists, write the ledger section at intake (`intake.md` sections 4a and 5).
 
 ## 1. Intake questions

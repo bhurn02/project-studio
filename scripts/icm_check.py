@@ -7,12 +7,14 @@ Cross-platform: Python 3.8+, standard library only. Same command on Windows, Lin
 What it checks, from the project root:
 
   rules     CLAUDE.md, .cursor/rules/icm-memory.mdc (or another Cursor rule that loads
-            docs/memory), and the legacy .cursorrules file
-  memory    docs/memory/00-index.md to 05-backlog.md, their `Updated:` timestamps and size
+            the memory folder), and the legacy .cursorrules file
+  memory    <mem>/00-index.md to 05-backlog.md, their `Updated:` timestamps and size
             caps (layered layout: 00 and 03 at most 6 KB, the other indexes 10 KB), links in
             the index files, the decision index (status vocabulary, targets, files, queued
-            rows listed under "Now" in 00-index.md), and extra files in docs/memory.
-            A pre-ICM memory-bank/ folder is never read
+            rows listed under "Now" in 00-index.md), and extra files in the memory folder.
+            <mem> is the first of docs/memory, documents/memory, documentation/memory,
+            documentations/memory (any case) that holds memory files; --memory-dir overrides.
+            A pre-ICM memory-bank/ folder is never read and never taken as the memory folder
   ignores   .gitignore, .graphifyignore, .code-review-graphignore
   sources   doc folders (doc, docs, document, documents, documentation, any case) and root
             Markdown files that the memory files are built from
@@ -26,6 +28,7 @@ ignores them.
 Usage:
   python icm_check.py                  # report on the current folder
   python icm_check.py --root path      # another project root
+  python icm_check.py --memory-dir documentation/memory   # skip the folder search
   python icm_check.py --json           # machine-readable output
   python icm_check.py --strict         # exit 1 when a rules, memory or ignore file is
                                        # missing, outdated or legacy
@@ -76,7 +79,11 @@ MD_LINK = re.compile(r"\]\(([^)\s]+)\)")
 GITIGNORE_LINES = ["graphify-out/", ".code-review-graph/"]
 GRAPH_IGNORE_LINES = ["node_modules/", ".git/", "graphify-out/", ".code-review-graph/", ".env"]
 
-DOC_DIR = re.compile(r"^(docs?|documents?|documentation)$", re.I)
+DOC_DIR = re.compile(r"^(docs?|documents?|documentations?)$", re.I)
+# Where a project keeps its memory folder, in order of preference. Only a folder named exactly
+# `memory` counts, so a pre-ICM `memory-bank/` is never taken for it.
+MEMORY_PARENTS = ["docs", "documents", "documentation", "documentations"]
+DEFAULT_MEMORY = "docs/memory"
 ROOT_DOCS = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "ROADMAP.md", "TODO.md",
              "AGENTS.md", "PRODUCT.md", "DESIGN.md", "ARCHITECTURE.md"]
 SKIP_DIRS = {"memory-bank", "node_modules", "graphify-out", ".code-review-graph", ".next", ".git", ".worktrees",
@@ -84,7 +91,7 @@ SKIP_DIRS = {"memory-bank", "node_modules", "graphify-out", ".code-review-graph"
 
 TS = re.compile(r"\*{0,2}Updated:?\*{0,2}:?\s*(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}(?::\d{2})?))?", re.I)
 TS_FULL = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
-BACKTICK_PATH = re.compile(r"`((?:docs|\.cursor|scripts|src)/[^`\s<>*]+)`")
+BACKTICK_PATH = re.compile(r"`((?:docs|documents|documentations?|\.cursor|scripts|src)/[^`\s<>*]+)`")
 
 
 def read(path):
@@ -115,7 +122,49 @@ def last_commit_date(root):
     return None
 
 
-def check_claude(root):
+def child_dir(parent, name):
+    """The child folder of `parent` whose name matches `name` in any case, or None."""
+    try:
+        names = os.listdir(parent)
+    except OSError:
+        return None
+    for n in sorted(names):
+        if n.lower() == name.lower() and os.path.isdir(os.path.join(parent, n)):
+            return n
+    return None
+
+
+def memory_candidates(root):
+    """Existing <parent>/memory folders, in MEMORY_PARENTS order, as project-relative paths."""
+    found = []
+    for parent in MEMORY_PARENTS:
+        p = child_dir(root, parent)
+        m = child_dir(os.path.join(root, p), "memory") if p else None
+        if m and m.lower() != "memory-bank":
+            rel = p + "/" + m
+            if rel not in found:
+                found.append(rel)
+    return found
+
+
+def resolve_memory(root, override=None):
+    """Return (rel, candidates): the memory folder to check and every memory folder found.
+
+    Preference: --memory-dir, then the first candidate that holds a memory file, then the
+    first candidate that exists, then docs/memory (a project that has none yet)."""
+    cands = memory_candidates(root)
+    if override:
+        rel = override.replace(os.sep, "/").strip("/")
+        if rel.split("/")[-1].lower() == "memory-bank":
+            raise SystemExit("icm check: memory-bank/ is pre-ICM memory and is never checked")
+        return rel, cands
+    for rel in cands:
+        if any(os.path.isfile(os.path.join(root, rel, n)) for n in MEMORY_FILES):
+            return rel, cands
+    return (cands[0] if cands else DEFAULT_MEMORY), cands
+
+
+def check_claude(root, rel):
     path = os.path.join(root, "CLAUDE.md")
     text = read(path)
     rows = []
@@ -131,10 +180,10 @@ def check_claude(root):
             reasons.append("no section: " + name)
     for name in MEMORY_FILES:
         if name in ALWAYS_LOADED:
-            if not re.search(r"^@docs/memory/" + re.escape(name) + r"\s*$", text, re.M):
-                reasons.append("does not @-import docs/memory/" + name + " (always loaded in the layered layout)")
-        elif "docs/memory/" + name not in text:
-            reasons.append("does not name docs/memory/" + name)
+            if not re.search(r"^@" + re.escape(rel + "/" + name) + r"\s*$", text, re.M):
+                reasons.append("does not @-import %s/%s (always loaded in the layered layout)" % (rel, name))
+        elif rel + "/" + name not in text:
+            reasons.append("does not name %s/%s" % (rel, name))
     for cmd in GRAPH_COMMANDS:
         if cmd not in text:
             reasons.append("wrap-up lacks `%s`" % cmd)
@@ -145,14 +194,14 @@ def check_claude(root):
     return rows
 
 
-def check_cursor(root):
+def check_cursor(root, rel):
     rules_dir = os.path.join(root, ".cursor", "rules")
     target = ".cursor/rules/icm-memory.mdc"
     path = os.path.join(root, target.replace("/", os.sep))
     rows = []
     if not os.path.exists(path) and os.path.isdir(rules_dir):
         for name in sorted(os.listdir(rules_dir)):
-            if name.endswith(".mdc") and "docs/memory" in (read(os.path.join(rules_dir, name)) or ""):
+            if name.endswith(".mdc") and rel in (read(os.path.join(rules_dir, name)) or ""):
                 target, path = ".cursor/rules/" + name, os.path.join(rules_dir, name)
                 break
     text = read(path)
@@ -164,24 +213,24 @@ def check_cursor(root):
         if not re.search(r"^alwaysApply:\s*true\s*$", front, re.M):
             reasons.append("frontmatter lacks `alwaysApply: true`")
         for name in MEMORY_FILES:
-            if "docs/memory/" + name not in text:
-                reasons.append("does not load docs/memory/" + name)
+            if rel + "/" + name not in text:
+                reasons.append("does not load %s/%s" % (rel, name))
         for cmd in GRAPH_COMMANDS:
             if cmd not in text:
                 reasons.append("wrap-up lacks `%s`" % cmd)
         rows.append(row("rules", target, "outdated" if reasons else "ok", reasons))
     if os.path.isfile(os.path.join(root, ".cursorrules")):
         rows.append(row("rules", ".cursorrules", "legacy",
-                        ["Cursor's old single-file rules; import its rules into docs/memory/03-rules.md"]))
+                        ["Cursor's old single-file rules; import its rules into %s/03-rules.md" % rel]))
     return rows
 
 
-def check_memory(root, stale_days):
+def check_memory(root, stale_days, rel, cands):
     rows = []
-    mem = os.path.join(root, "docs", "memory")
+    mem = os.path.join(root, *rel.split("/"))
     last = last_commit_date(root)
     for name in MEMORY_FILES:
-        target = "docs/memory/" + name
+        target = rel + "/" + name
         text = read(os.path.join(mem, name))
         if text is None:
             rows.append(row("memory", target, "missing"))
@@ -211,20 +260,25 @@ def check_memory(root, stale_days):
         rows.append(row("memory", target, "outdated" if reasons else "ok", reasons, detail))
     if os.path.isdir(mem) and not os.path.isfile(os.path.join(mem, "00-index.md")):
         for r in rows:
-            if r["target"] == "docs/memory/00-index.md":
+            if r["target"] == rel + "/00-index.md":
                 r["detail"] = "flat layout: add the index and split oversized files (icm-setup I3 rule 6)"
-    rows += check_layers(root)
+    rows += check_layers(root, rel)
     if os.path.isdir(mem):
         extra = sorted(n for n in os.listdir(mem) if n.endswith(".md") and n not in MEMORY_FILES)
         if extra:
-            rows.append(row("memory", "docs/memory/ (other files)", "info",
+            rows.append(row("memory", rel + "/ (other files)", "info",
                             detail=", ".join(extra)))
+    others = [c for c in cands if c != rel]
+    rows.insert(0, row("memory", "memory folder", "info",
+                       detail=rel + ("" if os.path.isdir(mem) else " (not created yet)")
+                       + ("; also found " + ", ".join(others) + " (one memory folder per project)"
+                          if others else "")))
     return rows
 
 
-def check_layers(root):
+def check_layers(root, rel):
     """Links in the index files and the decision index of the layered layout."""
-    mem = os.path.join(root, "docs", "memory")
+    mem = os.path.join(root, *rel.split("/"))
     if not os.path.isfile(os.path.join(mem, "00-index.md")):
         return []
     rows = []
@@ -237,7 +291,7 @@ def check_layers(root):
             target = link.split("#", 1)[0]
             if target and not os.path.exists(os.path.join(mem, target.replace("/", os.sep))):
                 broken.append("%s links %s" % (name, link))
-    rows.append(row("memory", "docs/memory links", "outdated" if broken else "ok",
+    rows.append(row("memory", rel + " links", "outdated" if broken else "ok",
                     ["broken: " + b for b in broken]))
 
     dec = read(os.path.join(mem, "02-decisions.md")) or ""
@@ -265,7 +319,7 @@ def check_layers(root):
         for fn in sorted(os.listdir(ddir)):
             if fn.endswith(".md") and os.path.normpath("decisions/" + fn) not in listed:
                 reasons.append("decisions/%s has no row in 02-decisions.md" % fn)
-    rows.append(row("memory", "docs/memory decisions", "outdated" if reasons else "ok", reasons,
+    rows.append(row("memory", rel + " decisions", "outdated" if reasons else "ok", reasons,
                     "%d rows, %d queued" % (len(listed), queued)))
     return rows
 
@@ -312,7 +366,7 @@ def count_files(folder):
     return counts
 
 
-def check_sources(root):
+def check_sources(root, rel):
     rows = []
     for name in sorted(os.listdir(root)):
         p = os.path.join(root, name)
@@ -322,8 +376,8 @@ def check_sources(root):
             top = ", ".join("%d %s" % (n, ext) for ext, n in
                             sorted(counts.items(), key=lambda kv: -kv[1])[:6])
             rows.append(row("sources", name + "/", "info",
-                            detail="%d file%s (%s), docs/memory excluded" % (total, "" if total == 1 else "s", top)
-                            if total else "no files besides docs/memory"))
+                            detail="%d file%s (%s), memory excluded" % (total, "" if total == 1 else "s", top)
+                            if total else "no files besides memory"))
     present = [n for n in ROOT_DOCS if os.path.isfile(os.path.join(root, n))]
     if present:
         rows.append(row("sources", "root files", "info", detail=", ".join(present)))
@@ -365,6 +419,9 @@ def main():
                     help="exit 1 when a rules, memory or ignore file is missing, outdated or legacy")
     ap.add_argument("--allow-legacy", action="store_true",
                     help="treat a legacy .cursorrules as kept on purpose")
+    ap.add_argument("--memory-dir", default=None,
+                    help="memory folder relative to the root (default: first of %s that holds memory files)"
+                    % ", ".join(p + "/memory" for p in MEMORY_PARENTS))
     ap.add_argument("--stale-days", type=int, default=30,
                     help="days a memory file may lag the last commit (default 30)")
     args = ap.parse_args()
@@ -374,8 +431,9 @@ def main():
         print("icm check: no such folder: " + args.root, file=sys.stderr)
         return 2
 
-    rows = (check_claude(root) + check_cursor(root) + check_memory(root, args.stale_days)
-            + check_ignores(root) + check_sources(root) + check_tools(root))
+    rel, cands = resolve_memory(root, args.memory_dir)
+    rows = (check_claude(root, rel) + check_cursor(root, rel) + check_memory(root, args.stale_days, rel, cands)
+            + check_ignores(root) + check_sources(root, rel) + check_tools(root))
 
     file_rows = [r for r in rows if r["group"] in ("rules", "memory", "ignores")]
     counts = {}
@@ -393,7 +451,7 @@ def main():
         state = "partial or outdated"
 
     if args.json:
-        print(json.dumps({"root": root, "state": state, "rows": rows}, indent=2))
+        print(json.dumps({"root": root, "memory": rel, "state": state, "rows": rows}, indent=2))
     else:
         width = max(len(r["target"]) for r in rows)
         group = None

@@ -2,6 +2,8 @@
 
 Modeled on a production project that runs the ICM memory workflow with graphify and code-review-graph. Replace every `<placeholder>`; delete the stack blocks that do not apply; never leave a placeholder or an unused block in the output. `<ts>` is the real `YYYY-MM-DD HH:mm:ss` timestamp from the shell.
 
+`docs/memory/` in these templates is the default memory folder. When the project already keeps its memory in `documents/memory/`, `documentation/memory/` or `documentations/memory/` (the `memory folder` row of `icm_check.py`), write that path everywhere the templates say `docs/memory/`, including the `@` imports in `CLAUDE.md` and the Cursor rule. `memory-bank/` is never the memory folder.
+
 Every template here follows the project rules: offline Tailwind CSS with zero CDN links, no em or en dashes, no purple or blue AI gradients, `YYYY-MM-DD HH:mm:ss` timestamps. Keep it that way when filling them in.
 
 ---
