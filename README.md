@@ -4,7 +4,7 @@
 
 **If you're a developer, this is the part nobody taught you:** requirements, user flows, wireframes, a design system and documentation, brought in at any point in a project, whether it's a new build, an enhancement or a review of what you already have.
 
-Your agent inspects the repo, proposes one of nine modes, asks before it writes a file, and works in checkpointed batches you can resume after a context reset.
+Your agent inspects the repo, proposes one of ten modes, asks before it writes a file, and works in checkpointed batches you can resume after a context reset.
 
 ```bash
 npx skills add bhurn02/project-studio -g
@@ -86,7 +86,7 @@ The instructions are written against Claude Code's tools (`AskUserQuestion`, `/c
    /project-studio resume
    ```
 
-## The nine modes
+## The ten modes
 
 | Mode | Use it when | What you get |
 |---|---|---|
@@ -99,8 +99,9 @@ The instructions are written against Claude Code's tools (`AskUserQuestion`, `/c
 | `refine` | Screens exist and need polish without layout changes | Spacing, type, contrast, motion, copy and missing states fixed in place |
 | `audit` | You want to know what is wrong before changing anything | `docs/audit/<date>-audit.md`: findings on structure and flows, UI rules, accessibility and motion, and docs, each with evidence, severity and the mode that fixes it; viewport screenshots and gate results |
 | `docs` | The project needs a README, user guides, SOPs or a manual | A README in a chosen style (visual, minimal, recruiter-friendly, design system), or role-based guides and SOPs with an index, or a manual packaged as `.docx` and `.pdf`; Playwright and VHS screenshots rendered from scripts; a fact-check of every claim against the code |
+| `launch` | You want to open-source, publish, or promote a library, CLI, skill, template, or web app | `docs/<slug>/04-launch-plan.md` you sign first, a README or storefront checked against the code and live star, fork, and download counts, a sanitized GitHub repo and release, a directory checklist, and draft posts you approve before anything is submitted |
 
-`icm-setup` ends by offering `audit`, `docs`, `ux-flow` or `backend`, whichever its assessment points to, and those modes then read the new memory files. `new-project` runs `ux-flow` after the PRD is locked, so the delivery plan is built from a confirmed screen inventory. A brownfield `ux-flow` hands off to `redesign` (Structure only by default), `refine` or `baseline-ui`, depending on what the confirmed blueprint changes. An `audit` report feeds the next mode: `ux-flow` starts from its structure findings and `refine` takes its polish findings as scope. `backend` derives its use cases from the PRD and the journey's screens, and `new-project` offers it before `baseline-ui` so screens are built on real use cases; an audit's backend findings start its Untangle assessment. `docs` reads what the other modes wrote (PRD, user journey, domain model and contracts, `DESIGN.md`, decisions, the audit) and lets the code settle every disagreement.
+`icm-setup` ends by offering `audit`, `docs`, `ux-flow` or `backend`, whichever its assessment points to, and those modes then read the new memory files. `new-project` runs `ux-flow` after the PRD is locked, so the delivery plan is built from a confirmed screen inventory. A brownfield `ux-flow` hands off to `redesign` (Structure only by default), `refine` or `baseline-ui`, depending on what the confirmed blueprint changes. An `audit` report feeds the next mode: `ux-flow` starts from its structure findings and `refine` takes its polish findings as scope. `backend` derives its use cases from the PRD and the journey's screens, and `new-project` offers it before `baseline-ui` so screens are built on real use cases; an audit's backend findings start its Untangle assessment. `docs` reads what the other modes wrote (PRD, user journey, domain model and contracts, `DESIGN.md`, decisions, the audit) and lets the code settle every disagreement. A finished `baseline-ui`, `redesign`, or `refine` run offers `launch` when you want to open-source, publish, or promote. `launch` reads those same documents. The code settles every install command and technical claim, and a live star, fork, download, and external-use check settles every popularity claim. Posts, directory submissions, pull requests, and the GitHub Release stay drafts until you approve them.
 
 ## How a run flows
 
@@ -116,6 +117,7 @@ flowchart TD
   M --> AU["audit<br/>references/audit.md"]
   M --> DO["docs<br/>references/docs.md"]
   M --> BE["backend<br/>references/backend.md"]
+  M --> LN["launch<br/>references/launch.md"]
   NP -->|after the PRD| UX
   NP -->|before the UI| BE
   BE -->|use cases ready| UI
@@ -130,6 +132,8 @@ flowchart TD
   AU --> B
   DO --> B
   BE --> B
+  LN --> B
+  UI -->|publish or promote| LN
   B --> RS["scripts/rules_scan.py"]
   RS --> C["Checkpoint commit<br/>references/gate-and-wrap-up.md"]
   C --> L[("docs/memory/04-current-sprint.md<br/>ledger in your project")]
@@ -204,10 +208,21 @@ project-studio calls other skills at fixed points in each chain. **None is requi
 | `webapp-testing` | Optional, recommended | smoke checks (B1, R1) and final batch (B3, R3, F2) | `npx skills add anthropics/skills -g -s webapp-testing` |
 | `systematic-debugging` | Optional | final batch, on audit failures | `npx skills add obra/superpowers -g -s systematic-debugging` |
 | `verification-before-completion` | Optional | final batch | `npx skills add obra/superpowers -g -s verification-before-completion` |
-| `product-marketing` | Optional | docs D1 (README positioning) | `npx skills add coreyhaines31/marketingskills -g -s product-marketing` |
-| `dx-fact-check` | Optional | docs D3 | none listed; the inline fact-check checklist in `references/docs.md` covers it |
-| `stop-slop` | Optional | docs D4 | `npx skills add hardikpandya/stop-slop -g` |
+| `product-marketing` | Optional | docs D1, launch L1 | `npx skills add coreyhaines31/marketingskills -g -s product-marketing` |
+| `dx-fact-check` | Optional | docs D3, launch L2 (code and live traction) | none listed; the fact-check checklist in `references/docs.md` and `references/launch.md` covers it |
+| `stop-slop` | Optional | docs D4, launch L2 and L4 | `npx skills add hardikpandya/stop-slop -g` |
 | `docx`, `pdf` | Optional | docs D4, Manual only | `npx skills add anthropics/skills -g -s docx`, then the same with `-s pdf` |
+| `pricing` | Optional | launch L1, only when commercializing | `npx skills add coreyhaines31/marketingskills -g -s pricing` |
+| `readme-studio` | Optional | launch L2, open-source README | none listed; the README checklist in `references/launch.md` covers it |
+| `seo-audit` | Optional | launch L2, web apps | `npx skills add coreyhaines31/marketingskills -g -s seo-audit` |
+| `manual-studio` | Optional | launch L2, only for multi-page docs | none listed; L2 keeps a single Markdown outline |
+| `publish-project-to-github` | Optional | launch L3 | none listed; the sanitization steps in `references/launch.md` cover it |
+| `launch` | Optional | launch L4 checklist | `npx skills add coreyhaines31/marketingskills -g -s launch` |
+| `directory-submissions` | Optional | launch L4 directory rows | `npx skills add coreyhaines31/marketingskills -g -s directory-submissions community-marketing` |
+| `community-marketing` | Optional | launch L4 community drafts | `npx skills add coreyhaines31/marketingskills -g -s directory-submissions community-marketing` |
+| `social` | Optional | launch L4 drafts | `npx skills add coreyhaines31/marketingskills -g -s social` |
+| `emails` | Optional | launch L4, only when you ask for email | `npx skills add coreyhaines31/marketingskills -g -s emails` |
+| `influencer-marketing` | Optional | launch L4, only when you ask for outreach | none listed; L4 writes the one-line ask and does not send it |
 | `hexagonal-architecture` | Optional, recommended | backend S2, S2.n | `npx skills add affaan-m/ecc -g -s hexagonal-architecture` |
 | `clean-architecture` | Optional, recommended | backend S0 (scoring), S1 | `npx skills add wondelai/skills -g -s clean-architecture` |
 | `domain-driven-design` | Optional | backend S1, Full depth | `npx skills add wondelai/skills -g -s domain-driven-design` |
@@ -231,7 +246,7 @@ These are planned, not shipped. The goal is one skill that covers a project from
 
 | Planned | What it adds |
 |---|---|
-| `launch` mode | Positioning from what the repo proves, release notes, directory submissions and launch posts, each a draft until you approve it |
+| Cross-mode orchestration | Intake shows the top open deliverables before proposing a mode, and a finished run names the next roadmap item, not only the next batch |
 
 Watch the repo for releases, or open an issue to say which one you'd use first.
 
@@ -257,6 +272,7 @@ project-studio/
     ui-chains.md               Modes 2 to 4 batch tables, Structure-only variant
     audit.md                   Mode 6 audit areas, finding format, report template
     docs.md                    Mode 7 README vibes, guide and SOP layouts, capture, fact-check
+    launch.md                  Mode 10 target types, L1 to L4, traction check, release gate, drafts
     backend.md                 Mode 8 tracks, principles record, shape by stack, slice loop, gate
     scaffold-templates.md      CLAUDE.md, Cursor rule, docs/memory files, ignore files
     gate-and-wrap-up.md        rules scan, checkpoint, resume, final gate, wrap-up

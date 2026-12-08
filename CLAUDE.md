@@ -11,12 +11,10 @@ Before using `Read`, `Grep`, `Glob`, or `Bash` to explore the codebase:
 Read the active project memory before modifying anything, then continue from the sprint file:
 
 ### 1. ICM Memory & Rules
-- `docs/memory/01-architecture.md`
-- `docs/memory/02-decisions.md`
-- `docs/memory/03-rules.md`
-- `docs/memory/04-current-sprint.md` (where we left off and the next steps)
-- `docs/memory/05-backlog.md` (roadmap: planned modes)
-- `graphify-out/GRAPH_REPORT.md` (if present)
+@docs/memory/00-index.md
+@docs/memory/03-rules.md
+
+Before the first change of a session, read `docs/memory/04-current-sprint.md` and search `docs/memory/02-decisions.md` for `queued`. Read `docs/memory/01-architecture.md` and `docs/memory/05-backlog.md` when the task touches structure or priorities, then open only the detail files (`decisions/`, `log/`) the task needs. `graphify-out/GRAPH_REPORT.md` (if present) for graph context.
 
 ### 2. Product Specifications
 - `SKILL.md` and `references/*.md` are the product: the skill's instructions.

@@ -51,6 +51,7 @@ Report what you found as a short table, then propose one mode:
 | Real routes, user says "navigation", "menu", "sidebar", "flow", "IA", "too many clicks", "users get lost", "wireframes", or asks to restructure before restyling | `ux-flow` |
 | Existing app, user says "review", "audit", "what's wrong", "health check", "before we change anything", or cannot say which fix comes first | `audit` |
 | User asks for a README, user guide, help docs, SOPs, a runbook, an admin guide or a manual | `docs` |
+| User says "open source", "release", "publish", "market", "promote", "launch", "get stars", or "write the README for the launch" | `launch` |
 | UI changes the user wants are unclear and the app is large or inherited | `audit` first, then the mode its report recommends |
 | User says "backend", "API", "domain model", "database", "switch database", "spaghetti", "business logic everywhere", "decouple", or asks for a backend that survives a redesign | `backend` (New track) |
 | Inspection finds SQL, `DB::`, an ORM call or a database client import in controllers, views, pages or components, or an audit finding names `backend` | `backend` (Untangle track) |
@@ -73,8 +74,9 @@ Ask with the AskUserQuestion tool when available (at most four questions per cal
 > 7. `docs`: a README, user guides and SOPs, or a manual, verified against the code
 > 8. `backend`: domain model, use-case contracts and ports and adapters for a new backend, or an existing backend untangled one slice at a time
 > 9. `icm-setup`: an existing project's graph tools, Claude Code and Cursor rules, memory from its docs, ignore files and graphs, created or brought up to date
+> 10. `launch`: positioning, a sanitized public repo, and draft posts for an open-source Git project or a web app
 
-The AskUserQuestion tool takes at most four options. Offer the proposed mode first, then the three most plausible others; the user can still name any other mode through "Other".
+The AskUserQuestion tool takes at most four options. Offer the proposed mode first, then the three most plausible others. Name `ux-flow` and `launch` in the question text as well, so either is easy to pick alongside those four. The user can still name any other mode through "Other".
 
 ### `new-project`
 
@@ -132,7 +134,11 @@ The four questions in `audit.md` section 2: areas, routes in scope, how to run t
 
 ### `docs`
 
-The questions in `docs.md` section 1: deliverable, then the README vibe, or roles, output folder, deployment profile and visual aids for Guides and Manual. If the request already names the deliverable or the vibe, state it and confirm instead of asking.
+The questions in `docs.md` section 1: deliverable, then the README vibe, or roles, output folder, deployment profile and visual aids for Guides and Manual. If the request already names the deliverable or the vibe, state it and confirm instead of asking. A README whose purpose is a public release is `launch`, not `docs`.
+
+### `launch`
+
+The questions in `launch.md` section 1: target type, slug, whether this run commercializes, and which L4 channels are in scope. If the request already names the target type, state it and confirm instead of asking. L4 later adds directory rows and community drafts. Those stay drafts. Nothing is submitted from intake.
 
 ### `backend`
 
@@ -175,7 +181,7 @@ When `docs/memory/04-current-sprint.md` already has a `## project-studio` sectio
 ## project-studio
 
 - **Started:** YYYY-MM-DD HH:mm:ss
-- **Mode / track:** <mode> / <track or n/a> (redesign also records: structure-only | new world; audit records the areas; docs records the deliverable and vibe or settings; backend records New | Untangle, the swappable dependencies, and the depth after S1; icm-setup records the starting state, the agents, guardrails yes | no, and installs yes | skipped)
+- **Mode / track:** <mode> / <track or n/a> (redesign also records: structure-only | new world; audit records the areas; docs records the deliverable and vibe or settings; backend records New | Untangle, the swappable dependencies, and the depth after S1; icm-setup records the starting state, the agents, guardrails yes | no, and installs yes | skipped; launch records Open-Source Git Project | Web App / Commercial Product, commercializing yes | no, and the L4 channels)
 - **Stack:** <stack>
 - **Scope:** <routes or deliverables>
 - **Binding constraints:** <list or none>

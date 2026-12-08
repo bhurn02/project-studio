@@ -22,3 +22,7 @@ graphify-out/
 
 # Local MCP config written by code-review-graph install (machine-specific)
 .mcp.json
+# >>> code-review-graph install files >>>
+# Added by `code-review-graph install --gitignore`. `uninstall` removes this block.
+/.cursor/mcp.json
+# <<< code-review-graph install files <<<

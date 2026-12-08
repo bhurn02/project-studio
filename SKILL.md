@@ -1,17 +1,17 @@
 ---
 name: project-studio
-description: Question-first studio bringing product, UX, design and docs practice to a project at any stage. Inspects the repo, proposes a mode, asks before writing. Start: `new-project` drafts the PRD, user journey and ADRs, then scaffolds ICM memory and graphs; `icm-setup` sets up or updates an existing repo's agent rules, memory and graphs. Plan: `ux-flow` maps roles to menus, screens, containers and transitions, with five-state wireframes. Build: `baseline-ui` builds the first UI and design system from the docs, with optional mockups to pick a look; `backend` builds or untangles a backend into ports and adapters. Rework: `redesign` gives screens a new look or structure; `refine` polishes without layout changes. Review: `audit` reports findings on structure, flows, UI, accessibility and docs, changing nothing. Document: `docs` writes a README, guides, SOPs or a manual, verified against the code. Use to start or set up ICM, plan wireframes, pick a look from mockups, build, rework, audit or document a UI or backend.
+description: Question-first studio for a project at any stage. Inspects the repo, proposes a mode, asks before writing. Start: `new-project` drafts the PRD, journey and ADRs, then ICM memory and graphs; `icm-setup` sets up or refreshes an existing repo's rules, memory and graphs. Plan: `ux-flow` maps roles to menus, screens, containers and transitions. Build: `baseline-ui` builds the first UI, with optional mockups; `backend` builds or untangles a backend into ports and adapters. Rework: `redesign` gives screens a new look or structure; `refine` polishes without layout changes. Review: `audit` reports findings and changes nothing. Document: `docs` writes a README, guides, SOPs or a manual from the code. Release: `launch` positions, publishes and promotes an open-source Git project or a web app. Use to start, plan, build, rework, audit, document or release.
 ---
 
 # project-studio
 
-Start a project with a documented, memory-driven setup (PRD, user journey, ADRs, ICM memory files, graph tooling), bring an existing project onto that setup or back up to date with it, build or rework its UI with stacked skill chains, design or untangle its backend around ports and adapters, review it without changing it, and document it from what the code proves. The workflow is an **Intake gate** (inspect, detect the mode, ask) followed by **one mode**, run in batches with checkpoints between them. Do not skip the intake, reorder batches, or write a file before the intake answers come back.
+Start a project with a documented, memory-driven setup (PRD, user journey, ADRs, ICM memory files, graph tooling), bring an existing project onto that setup or back up to date with it, build or rework its UI with stacked skill chains, design or untangle its backend around ports and adapters, review it without changing it, document it from what the code proves, and release it: positioning, a public repo, and launch drafts for an open-source project or a web app. The workflow is an **Intake gate** (inspect, detect the mode, ask) followed by **one mode**, run in batches with checkpoints between them. Do not skip the intake, reorder batches, or write a file before the intake answers come back.
 
-Modes by lifecycle stage: **Start** `new-project`, `icm-setup` · **Plan** `ux-flow` · **Build** `baseline-ui`, `backend` · **Rework** `redesign`, `refine` · **Review** `audit` · **Document** `docs`.
+Modes by lifecycle stage: **Start** `new-project`, `icm-setup` · **Plan** `ux-flow` · **Build** `baseline-ui`, `backend` · **Rework** `redesign`, `refine` · **Review** `audit` · **Document** `docs` · **Release** `launch`.
 
 ## Scope
 
-In scope: new projects (PRD, user journey, ADRs, ICM scaffolding, graph tooling), existing projects with no, partial or outdated ICM setup (graph tools installed, Claude Code and Cursor rules, memory built from their own docs, ignore files, graphs built without AI), user journeys and low-fidelity wireframes for new or existing apps, a first UI and design system built from existing docs, a backend built or untangled into ports and adapters (domain model, use-case contracts, principles record, layer rules), redesigns of existing screens, refinement passes, findings-only audits of an existing app, and README, user guide, SOP and manual writing verified against the code.
+In scope: new projects (PRD, user journey, ADRs, ICM scaffolding, graph tooling), existing projects with no, partial or outdated ICM setup (graph tools installed, Claude Code and Cursor rules, memory built from their own docs, ignore files, graphs built without AI), user journeys and low-fidelity wireframes for new or existing apps, a first UI and design system built from existing docs, a backend built or untangled into ports and adapters (domain model, use-case contracts, principles record, layer rules), redesigns of existing screens, refinement passes, findings-only audits of an existing app, README, user guide, SOP and manual writing verified against the code, and a release: positioning, storefront or README, a sanitized public repo, and launch drafts for an open-source Git project or a web app.
 
 Each mode reads what earlier modes wrote when it exists: the PRD, `03-user-journey.md`, `04-domain-model.md`, `05-api-contracts.md`, `DESIGN.md`, `docs/memory/02-decisions.md` and the latest audit report. Treat those as inputs, never as something to regenerate.
 
@@ -32,6 +32,7 @@ Each mode reads what earlier modes wrote when it exists: the PRD, `03-user-journ
 - `references/mockups.md`: optional BM and RM batches: candidate sources, the shared frame, rendering offline, the pick gate, `DIRECTION.md`, how B1 to B3 and R1 to R3 apply the pick.
 - `references/audit.md`: Mode 6 audit areas, finding format and severity, report template, write boundary.
 - `references/docs.md`: Mode 7 README vibes, Diataxis topic map, SOP layout, visual capture, fact-check checklist, packaging.
+- `references/launch.md`: Mode 10 target types, L1 to L4, live traction check, release gate, draft-only distribution.
 - `references/backend.md`: Mode 8 tracks, principles record, depth, shape by stack, S0 assessment, slice loop, contract suites, gate.
 - `references/gate-and-wrap-up.md`: rules scan, checkpoint and resume, final gate, wrap-up.
 - `scripts/viewport_audit.py`: 3-viewport Playwright audit (header overlap, collisions, clipping, horizontal scroll, dashes, cool-hue gradients, CDN requests, page errors), plus interaction states (`--click`: scroll drift of clipping frames, `--bottom-bar` anchoring, missing click targets; non-GET requests blocked) and signed-in apps (`--storage-state`).
@@ -72,12 +73,13 @@ Before claiming any batch is done, scan every file you changed for U+2014, U+201
    - UI exists and the user wants polish without layout changes: `refine`.
    - The user wants to know what is wrong, or wants a review before choosing what to change: `audit`.
    - The user wants a README, user guide, SOPs, help docs or a manual: `docs`.
+   - The user wants to open-source, release, publish, market, promote, get stars, or write a README for a launch: `launch`. A README with no release intent stays `docs`.
    - The user wants domain, API or database work, a backend that survives a UI or database change, or the inspection finds SQL or database clients in controllers, views or components: `backend` (New when there is no backend yet, Untangle when there is).
 3. **Ask the mode's intake questions** from `intake.md` (at most four per round, with a recommended option first), and wait. Use the AskUserQuestion tool when available. Never ask what the repo already answers; state the inference and ask the user to confirm it.
 4. **Discover companion skills**, existence only, in this order (first match wins): `.claude/skills/<name>/`, `.cursor/skills/<name>/`, `~/.claude/skills/<name>/`, `~/.cursor/skills/<name>/`, `~/.agents/skills/<name>/`. Accept a plugin skill with the same base name (for example `frontend-design:frontend-design`). Tell the user in one line which were found and which batches will use the inline fallbacks in "Missing companion skills" below.
 5. **Write the ledger section** to `docs/memory/04-current-sprint.md` (in `new-project`, after the scaffold batch creates it, and in `icm-setup`, after I3 creates it when it is missing; until then hold the answers in the conversation). Other modes in a project without that file: ask before creating it with only the ledger section (`intake.md`, "No ledger file yet"). When the section already holds an unfinished run of another mode, ask to finish or park it first (`intake.md`, "Ledger already has a run").
 
-Companions: `brainstorming`, `writing-plans`, `using-git-worktrees`, `graphify`, `frontend-design`, `ui-ux-pro-max` (mockup batch only), `baseline-ui`, `copywriting`, `copy-editing`, `cro`, `impeccable`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata`, `web-design-guidelines`, `webapp-testing`, `systematic-debugging`, `verification-before-completion`, `product-marketing`, `dx-fact-check`, `stop-slop`, `docx`, `pdf`, the `backend` chain (`hexagonal-architecture`, `clean-architecture`, `domain-driven-design`, `api-and-interface-design`, `working-with-legacy-code`, `tdd`, `laravel-patterns`, `dotnet-backend-patterns`, `database-schema-designer`, `db-normalization`, `supabase`, `supabase-postgres-best-practices`, `explore-codebase`, `refactor-safely`, `review-changes`), and the built-in `code-review` and `security-review`.
+Companions: `brainstorming`, `writing-plans`, `using-git-worktrees`, `graphify`, `frontend-design`, `ui-ux-pro-max` (mockup batch only), `baseline-ui`, `copywriting`, `copy-editing`, `cro`, `impeccable`, `fixing-accessibility`, `fixing-motion-performance`, `fixing-metadata`, `web-design-guidelines`, `webapp-testing`, `systematic-debugging`, `verification-before-completion`, `product-marketing`, `pricing`, `dx-fact-check`, `stop-slop`, `readme-studio`, `seo-audit`, `manual-studio`, `publish-project-to-github`, `launch`, `directory-submissions`, `community-marketing`, `social`, `emails`, `influencer-marketing`, `docx`, `pdf`, the `backend` chain (`hexagonal-architecture`, `clean-architecture`, `domain-driven-design`, `api-and-interface-design`, `working-with-legacy-code`, `tdd`, `laravel-patterns`, `dotnet-backend-patterns`, `database-schema-designer`, `db-normalization`, `supabase`, `supabase-postgres-best-practices`, `explore-codebase`, `refactor-safely`, `review-changes`), and the built-in `code-review` and `security-review`.
 
 ## Missing companion skills (fallback rule)
 
@@ -101,9 +103,20 @@ Every companion is optional. When a batch reaches a companion that step 4 did no
 | `webapp-testing` | Start the dev server yourself in the background, then run `scripts/viewport_audit.py` against it. |
 | `systematic-debugging` | Reproduce, find the root cause, fix it, re-run the failing check. No masking fixes. |
 | `verification-before-completion` | Show the command output for every claim of done. |
-| `product-marketing` | Build the positioning notes from the repo's own docs as `docs.md` D1 describes; ask only about gaps. |
-| `dx-fact-check` | Run the fact-check checklist in `docs.md` by hand; delete any claim the files do not prove. |
-| `stop-slop` | Apply the polish rules in `docs.md` D4. |
+| `product-marketing` | Build the positioning notes from the repo's own docs as `docs.md` D1 and `launch.md` L1 describe; ask only about gaps. |
+| `pricing` | Tiers in `launch.md` L1: name, who it is for, what is included. A price only when the repo or the user states it. Skip when the run is not commercializing. |
+| `dx-fact-check` | Run the fact-check checklist in `docs.md` or `launch.md` L2 by hand, including the live star, fork, download, and external-use rows. Delete any claim the files or that output do not prove, including a popularity claim with no external user. |
+| `stop-slop` | Apply the polish rules in `docs.md` D4, and the same cut list on launch copy in `launch.md` L2 and L4. |
+| `readme-studio` | Write the OSS README sections in `launch.md` L2 from the manifest and the signed plan. Do not invent a flag or command. |
+| `seo-audit` | Title, meta description, canonical, Open Graph fields, one H1, indexable text. Record gaps. Do not invent rankings. |
+| `manual-studio` | Skip multi-page packaging. Leave a single Markdown outline in the launch plan and say the pages were not written. |
+| `publish-project-to-github` | Run the L3 audit in `launch.md`. Block the tag on secrets, a tracked `.env`, or a private path. Ask before public visibility, push, and the tag. |
+| `launch` | Write the L4 channel order into the launch plan. Do not submit, post, or open a pull request. |
+| `directory-submissions` | Add the L4 directory rows in `launch.md`: AI and skill registries when the repo is a skill or AI tool, plus awesome-list pull-request summaries, `npm`, `PyPI`, `crates.io`, Product Hunt, and Show HN. Mark a registry `later` when the manifest does not publish it. Do not submit or open a pull request. |
+| `community-marketing` | Write the L4 community drafts in `launch.md`: one Reddit post matched to that subreddit's rules, and a Show HN title and body. Mark each `DRAFT`. Do not post. |
+| `social` | Draft the L4 X post, short thread, and Dev.to or Hashnode outline. Mark each `DRAFT`. Do not post. |
+| `emails` | One plain announcement draft, only when the user asked for email. Do not send. |
+| `influencer-marketing` | A short list of the kind of person and the one-line ask, only when the user asked. Do not contact anyone. |
 | `hexagonal-architecture` | Section 5 of `backend.md`: ports owned by the core, adapters at the edge, one composition root, a contract suite per port. |
 | `clean-architecture` | Apply the dependency rule and rate slices with the S0 rubric in `backend.md`. |
 | `domain-driven-design` | Glossary in the users' words, entities vs value objects, one aggregate per consistency boundary. |
@@ -259,6 +272,24 @@ The `new-project` working setup for a project that already has code, whether it 
 | I4 Rules and ignores | `CLAUDE.md` and `.cursor/rules/icm-memory.mdc` merged from the templates; `.gitignore`, `.graphifyignore`, `.code-review-graphignore` in marked blocks | (templates only) |
 | I5 Graphs and hand-off | AST-only graph build, `icm_check.py` current, then offer `audit`, `docs`, `ux-flow` or `backend` | none |
 
+## Mode 10: `launch` (Release, Storefront & Distribution)
+
+**Load:** `references/launch.md`.
+
+Position, publish, and draft the promotion for one target type, fixed at intake: **Open-Source Git Project** (library, CLI, developer tool, agent skill, template) or **Web App / Commercial Product**. The code settles every technical claim. Live star, fork, download, and external-use counts settle every popularity claim. Posts, directory submissions, pull requests, the semver tag, and the GitHub Release stay drafts until the user approves that item. Ask before any push, public visibility change, tag, or post.
+
+| Batch | Goal | Skills |
+|---|---|---|
+| L1 Positioning and offer | `docs/<slug>/04-launch-plan.md`, then the user signs it. `pricing` only when commercializing. | `product-marketing`, `pricing` (conditional), `cro` |
+| L2 Storefront and reality audit | OSS: README and missing community files. Web: page copy, metadata, indexing. Both: fact-check of the code and live traction, then `rules_scan.py`. | `readme-studio` or `copywriting` + `fixing-metadata` + `seo-audit`, then `copy-editing`, `stop-slop`, `dx-fact-check`, optional `manual-studio` |
+| L3 Sanitize and release | Secrets and private paths out. GitHub description, topics, homepage. CI, build, and tests shown. Tag and GitHub Release only after approval. | `publish-project-to-github`, `verification-before-completion` |
+| L4 Distribution kit | Directory checklist and ready-to-post drafts appended to the launch plan. Nothing is submitted. | `launch`, `directory-submissions`, `community-marketing`, `social`, `copy-editing`, `stop-slop`, optional `emails` or `influencer-marketing` |
+
+1. **L1.** Run the chain in `launch.md` section 3. **Approval gate:** the user signs `04-launch-plan.md` before L2. Do not edit `README.md`, public pages, metadata, or the git remote in L1.
+2. **L2.** Branch on target type (`launch.md` section 4). Do not start L3 while an `UNVERIFIED` tag remains without the user's acknowledgement. That includes a traction row whose fetch failed.
+3. **L3.** Audit, then metadata, then the release gate (`launch.md` section 5). **Approval gate** before `gh release create`.
+4. **L4.** Drafts only (`launch.md` section 6). Do not post, submit a form, send an email, or open a pull request.
+
 ## Checkpoints, gate, and wrap-up (every mode)
 
 **Load:** `references/gate-and-wrap-up.md` at the end of each batch.
@@ -268,6 +299,7 @@ The `new-project` working setup for a project that already has code, whether it 
 - **Final batch of `backend` (S3):** the same release gate, plus `scripts/layer_check.py` clean and every port's contract suite green against every adapter.
 - **`icm-setup`:** no release gate, since it changes no source. I5 ends when `icm_check.py` prints `icm check: current`, and it builds the graphs itself, so its wrap-up does not rebuild them.
 - **`audit` and `docs`:** no release gate, since neither changes the app. `audit` runs the gate commands as evidence and reports their results as findings. `docs` ends with the asset check and the fact-check summary from `docs.md`.
+- **`launch`:** L3 is the release gate for the repo being published (CI, build, and tests, with output shown). L1 stops until the user signs the launch plan. L4 directory rows, pull-request summaries, and copy stay drafts. No viewport audit.
 - **Wrap-up**, per the project's CLAUDE.md: update `04-current-sprint.md`, `02-decisions.md`, `01-architecture.md`, then run `code-review-graph build` and `graphify update .` once, at the very end, never during active work.
 
 ## Finish
@@ -279,6 +311,7 @@ Give the user a short report:
 - `icm-setup`: the starting state and the final `icm_check.py` output, each file created, updated or left with its sources, tools installed and registered (and the side effects the user accepted), graph node counts, docs and code conflicts left as open items, unread sources
 - `audit`: finding counts by severity and area, the report path, and the suggested order of fixing modes
 - `docs`: claims corrected or removed in the fact-check, `TODO(capture)` slots with their render commands, acknowledged `UNVERIFIED` items
+- `launch`: target type, the launch-plan path, claims corrected or removed (including popularity claims the live counts did not support), the tag and release URL if the user approved them, and the directory rows and drafts still waiting for approval
 - `backend`: track and depth, use cases and ports built, adapters and their contract-suite results, slices done, reverted or left (Untangle), the principles record and ADRs written, `layer_check.py` output
 - Companion skills used vs. fallbacks
 - Files created or changed, grouped by batch, with commit hashes

@@ -1,39 +1,47 @@
-# project-studio decisions
+# project-studio Decisions (index)
 
-**Updated:** 2026-12-04 10:28:54
+**Updated:** 2026-12-08 18:21:51 (launch traction and directories)
+**Read when:** before changing behavior, structure or a rule; before starting a batch (search the Status column for `queued`).
+**Detail:** one file per decision in `decisions/`. Open only the rows the task touches.
 
-| ID | Decision | Why |
-|---|---|---|
-| D-001 | Standalone public repo, MIT, `SKILL.md` at the repo root | `npx skills add bhurn02/project-studio` finds a root skill; one repo is the source of truth |
-| D-002 | Every companion skill is optional, with an inline fallback in `SKILL.md` | A missing skill must never stall a batch |
-| D-003 | Rules scan in Python (`scripts/rules_scan.py`), standard library only | Same command on Windows, Linux and macOS; Git Bash `grep -P` was unreliable |
-| D-004 | CI runs the self-check on Ubuntu and Windows (macOS dropped 2026-12-01, see D-010) | Proves the owner's Windows and Linux requirement; catches a broken edit before people install it |
-| D-005 | LF line endings enforced by `.gitattributes` | Windows checkouts stay identical to Linux ones; the self-check fails on CRLF |
-| D-006 | `ui-ux-pro-max` excluded from every chain | It pulls designs toward preset styles; `frontend-design` owns the direction |
-| D-007 | No hero GIF until there is a recording of a real intake | The rules_scan GIF showed a helper script, not the skill |
-| D-008 | Public copy claims only what a repo or ledger proves; private projects and the employer are never named | Trust, and the owner's work and employer privacy |
-| D-009 | Quiet, written launch (Threads, Instagram carousel, Facebook groups, awesome lists, one Reddit post); no X, LinkedIn, Product Hunt or Show HN for v1 | Fits the owner: day job, introvert, audience is on Meta platforms |
-| D-010 | Drop macOS from CI | macOS was not an owner requirement; its runner sat 15 minutes in GitHub's queue and was cancelled, turning the badge red with no code failure. The scripts passed on macOS in four earlier runs. |
-| D-011 | `SKILL.md` description is organized by lifecycle stage (Start, Plan, Build, Rework, Review, Document), one clause per mode | Listing every mode's details hit 1007 of 1023 characters; by stage, seven modes fit in 882 and leave room for `backend` and `launch` |
-| D-012 | The `docs` mode carries its whole workflow in `references/docs.md` instead of calling `readme-studio` and `manual-studio` | Those two skills live in the owner's private repo, so public users cannot install them. Their stack-specific profile names were generalized to "whatever switch the code defines" |
-| D-013 | `audit` has a hard write boundary: the report, the ledger and `.audit/` screenshots only; fixing companions run as checklists | A findings-only mode that edits "small things" stops being trustworthy; every fix goes through the mode the finding names |
-| D-014 | Modes read what earlier modes wrote (PRD, journey, `DESIGN.md`, decisions, audit report) as inputs, and the code settles disagreements | Keeps modes composable without regenerating artifacts, and keeps docs honest when the journey has `[inferred]` items |
-| D-015 | `backend` is one mode with two tracks, New and Untangle, fixed at intake (owner picked option A over two modes or spreading it across modes) | Fits the description budget with one clause; both tracks share one principles set, one companion chain and one gate. Design: `docs/superpowers/specs/2026-12-01-backend-mode-design.md` |
-| D-016 | `backend` shape is ports and adapters: business rules import nothing from the UI, framework or database; permissions are checked in use cases, with Supabase RLS kept as a second lock | The owner's goals: no spaghetti, survive a front-end redesign, and survive a database change (for example Supabase to MSSQL) without recoding |
-| D-017 | `backend` is opinionated about recording decisions, not about the decisions: every project gets a principles record in its `03-rules.md` (principle, plain sentence, where, how checked) and ADRs that state costs | The owner's habits change over the years; old projects must explain themselves. The plain sentence keeps it usable for non-developers |
-| D-018 | Untangle changes one slice per batch, only after characterization tests pin its behavior; no pin means the slice is rated Leave; a failure reverts the slice. S0 is read-only like `audit` (D-013). The mode never quotes a success rate | Big existing projects must not break; success is measured by the pinned tests, not a promise |
-| D-019 | `backend` companions are public skills from skills.sh (affaan-m/ecc, wondelai/skills, addyosmani/agent-skills, mattpocock/skills, wshobson/agents, supabase/agent-skills, softaworks/agent-toolkit), each with an inline fallback | Reuse instead of rewriting (D-002, D-012). Searched 2026-12-01: all MIT and active; no well-used public skill covers SQL Server, older Laravel or Next.js Server Actions, so `backend.md` carries those |
-| D-020 | `scripts/layer_check.py`, standard library only, reads a committed `.layers.json` per project; starters for Next.js, Laravel and .NET; a stack tool (dependency-cruiser, deptrac, NetArchTest) may replace it. CI proves it with a failing fixture in `docs/demo/layers/` | Keeps the boundary enforced after the session ends, on all three stacks, with no new dependency (same pattern as D-003) |
-| D-022 | A ledger holds one active run at the top of `## project-studio`; starting a different mode over an unfinished run asks to finish or park it, and parked or finished runs move, unchanged, under `### Parked run` or `### Earlier run`. Resume continues the active run, then offers the parked one | Projects run several modes over time (for example `baseline-ui` B3 still open when `backend` starts); before this, a second mode had no defined place in the ledger |
-| D-023 | `backend` S0 blocks every slice when tests can reach a real database, until S1 approves a test database plan; slices that touch a project's protected areas are rated Leave (protected) unless the owner scopes them in S1 | Characterization tests run real code paths; on a project whose tests fall back to `.env`, they would hit a live database. Project rules beat the mode (rule 6) |
-| D-021 | The Next.js + Supabase scaffold rule now routes Server Actions and Route Handlers through use cases, keeps the Supabase client in adapters, checks permissions in use cases, and keeps RLS as a second lock | Aligns new projects with `backend` from the first commit. Changes the default for every new project, not only ones that run `backend` (owner to confirm) |
-| D-024 | New Mode 9 `icm-setup` (Start stage, batches I1 to I5) for existing projects with no, partial or outdated ICM setup, separate from `new-project` | `new-project` assumes an empty repo and writes product docs first; an existing project needs its memory derived from its own docs and code, merges into files it already has, and no PRD. Owner asked for it on 2026-12-03 |
-| D-025 | `icm-setup` never moves or rewrites the project's docs and writes no product docs; every memory fact cites a source file, unknowns become open items, and existing files are merged by section keeping the project's lines | Trust in memory built from someone else's docs; the same "never overwrite silently" rule as rule 5 |
-| D-026 | `icm-setup` builds graphs with `code-review-graph build` and `graphify update .` only, never `graphify extract`, `graphify label` or `code-review-graph embed` | Owner's requirement: no AI for graphify. `graphify update` is AST extraction with hub-named communities and needs no key (checked in graphify 0.9.123) |
-| D-027 | `scripts/icm_check.py` (standard library, read only) defines "outdated" against the templates; CI runs it with `--strict` on this repo | A checkable definition of none, partial, outdated and current, instead of the agent's judgment; the repo proves its own setup stays current |
-| D-028 | `icm-setup` registers code-review-graph with `--no-instructions` and tells the user what the install writes before running it: `.claude/settings.json` hooks, `.claude/skills/`, a git pre-commit block, MCP files with an absolute `cwd` (recommend git-ignoring them), and for Cursor user-level hooks in `~/.cursor` (offer `--no-hooks`) | Found by a real install on 2026-12-03: without the flag it appends to CLAUDE.md and creates AGENTS.md and .cursorrules; its `--dry-run` lists those even with the flag. The Cursor hooks run in every workspace, so they need an explicit yes |
-| D-029 | `icm-setup` never reads a `memory-bank/` folder: not a source, not imported, not scanned by `icm_check.py`, and added to both graph ignore files when present | Owner's instruction 2026-12-03: it is a pre-ICM memory format and its content is obsolete |
-| D-030 | Mode 9 is named `icm-setup` (renamed from `adopt` before release; reference file `references/icm-setup.md`) | Owner: `adopt` did not say what the mode does; `icm-setup` names its output and fits both a missing and an outdated setup |
-| D-031 | Amends D-006: `ui-ux-pro-max` may propose one labeled candidate in the optional mockup batch (BM, RM); it stays out of every build chain, is never a fallback, and becomes the direction only when the user picks its card | D-006 was a temporary exclusion while the owner tested which skill produced more distinct and fitting designs. With a mockup stage, the end user compares them directly, so the owner brought `ui-ux-pro-max` back (2026-12-03). One labeled, guardrail-screened card keeps presets from slipping in unseen |
-| D-032 | Mockups are an optional batch (BM in `baseline-ui` after B0, RM in `redesign` new world and look only, opening with Recompose), not a new mode: same screen, same real content and structure for every candidate, rendered as self-contained offline HTML, audited with `viewport_audit.py`, picked at an approval gate, and locked in `docs/<slug>/mockups/DIRECTION.md` that B1 or R1 applies to every screen in scope | A new mode would cost description budget and duplicate the UI chains; a fixed frame makes the look the only variable, so the pick is fair. HTML over image comps keeps it offline and runnable without image generation; impeccable's own comp board stays available inside its own runs |
-| D-033 | The final UI gate and audit A2 capture every data-driven route with named test data (period, filters, record, kept in the ledger's `Test data:` line) and need a populated capture plus the Empty capture; all-empty captures fail the gate | An empty render passes every geometry check while hiding the faults real content causes (gaps between stacked panels, uneven columns, long tables pushing siblings); recording the data in the ledger lets resume and later runs capture the same state |
+ADR-006 is `superseded by ADR-031`: the total exclusion is no longer the rule. Every other row is `accepted` because the current tree already contains it. None are `queued`. Dates the sprint names come from `04-current-sprint.md`. A date the sprint never names is the source file's Updated day, 2026-12-04.
+
+**Status vocabulary:** `proposed` · `accepted` (in force, nothing pending) · `queued` (accepted, not built; Target names the batch or backlog id, and the row is listed in `00-index.md` "Now") · `built <commit>` · `superseded by ADR-NNN` · `rejected`.
+
+| ADR | Date | Title | Status | Target |
+|---|---|---|---|---|
+| [ADR-001](decisions/ADR-001-standalone-public-repo.md) | 2026-12-04 | Standalone public repo, MIT, SKILL.md at the root | accepted | |
+| [ADR-002](decisions/ADR-002-optional-companion-fallbacks.md) | 2026-12-04 | Every companion skill is optional, with an inline fallback | accepted | |
+| [ADR-003](decisions/ADR-003-rules-scan-python.md) | 2026-12-04 | Rules scan is Python, standard library only | accepted | |
+| [ADR-004](decisions/ADR-004-ci-ubuntu-windows.md) | 2026-12-04 | CI runs the self-check on Ubuntu and Windows | accepted | |
+| [ADR-005](decisions/ADR-005-lf-line-endings.md) | 2026-12-04 | LF line endings enforced by .gitattributes | accepted | |
+| [ADR-006](decisions/ADR-006-ui-ux-pro-max-excluded.md) | 2026-12-04 | ui-ux-pro-max excluded from every chain | superseded by ADR-031 | |
+| [ADR-007](decisions/ADR-007-no-hero-gif.md) | 2026-12-04 | No hero GIF until a real intake is recorded | accepted | |
+| [ADR-008](decisions/ADR-008-public-copy-claims.md) | 2026-12-04 | Public copy claims only what a repo or ledger proves | accepted | |
+| [ADR-009](decisions/ADR-009-quiet-launch-channels.md) | 2026-12-04 | Quiet written launch for v1; no X, LinkedIn, Product Hunt, or Show HN | accepted | |
+| [ADR-010](decisions/ADR-010-drop-macos-ci.md) | 2026-12-01 | Drop macOS from CI | accepted | |
+| [ADR-011](decisions/ADR-011-description-by-lifecycle-stage.md) | 2026-12-01 | SKILL.md description is organized by lifecycle stage | accepted | |
+| [ADR-012](decisions/ADR-012-docs-mode-self-contained.md) | 2026-12-01 | docs mode carries its workflow in references/docs.md | accepted | |
+| [ADR-013](decisions/ADR-013-audit-write-boundary.md) | 2026-12-01 | audit writes only the report, the ledger, and .audit/ screenshots | accepted | |
+| [ADR-014](decisions/ADR-014-modes-read-earlier-modes.md) | 2026-12-04 | Modes read earlier documents; the code settles disagreements | accepted | |
+| [ADR-015](decisions/ADR-015-backend-one-mode-two-tracks.md) | 2026-12-01 | backend is one mode with New and Untangle tracks | accepted | |
+| [ADR-016](decisions/ADR-016-ports-and-adapters.md) | 2026-12-01 | backend shape is ports and adapters | accepted | |
+| [ADR-017](decisions/ADR-017-record-decisions-not-dictate.md) | 2026-12-01 | Record each structural decision in a principles record and ADRs | accepted | |
+| [ADR-018](decisions/ADR-018-untangle-one-slice.md) | 2026-12-01 | Untangle moves one test-pinned slice per batch | accepted | |
+| [ADR-019](decisions/ADR-019-public-backend-companions.md) | 2026-12-01 | backend companions are public skills, each with a fallback | accepted | |
+| [ADR-020](decisions/ADR-020-layer-check-script.md) | 2026-12-01 | layer_check.py enforces a committed .layers.json | accepted | |
+| [ADR-021](decisions/ADR-021-scaffold-use-cases.md) | 2026-12-01 | Next.js scaffold routes server writes through use cases | accepted | |
+| [ADR-022](decisions/ADR-022-ledger-one-active-run.md) | 2026-12-01 | A ledger holds one active run; park or finish before another mode | accepted | |
+| [ADR-023](decisions/ADR-023-s0-blocks-live-database.md) | 2026-12-01 | backend S0 blocks slices that can reach a real database | accepted | |
+| [ADR-024](decisions/ADR-024-icm-setup-mode.md) | 2026-12-03 | icm-setup is its own mode for an existing project | accepted | |
+| [ADR-025](decisions/ADR-025-icm-setup-never-moves-docs.md) | 2026-12-03 | icm-setup never moves or rewrites the project's docs | accepted | |
+| [ADR-026](decisions/ADR-026-ast-only-graphs.md) | 2026-12-03 | Graphs are built with code-review-graph build and graphify update only | accepted | |
+| [ADR-027](decisions/ADR-027-icm-check-defines-outdated.md) | 2026-12-03 | icm_check.py defines outdated, and CI runs it --strict | accepted | |
+| [ADR-028](decisions/ADR-028-register-without-instructions.md) | 2026-12-03 | Register code-review-graph with --no-instructions, after saying what it writes | accepted | |
+| [ADR-029](decisions/ADR-029-never-read-memory-bank.md) | 2026-12-03 | Never read a memory-bank/ folder | accepted | |
+| [ADR-030](decisions/ADR-030-mode-named-icm-setup.md) | 2026-12-03 | Mode 9 is named icm-setup | accepted | |
+| [ADR-031](decisions/ADR-031-mockup-candidate-amends-006.md) | 2026-12-03 | ui-ux-pro-max may propose one labeled mockup candidate | accepted | |
+| [ADR-032](decisions/ADR-032-mockups-optional-batch.md) | 2026-12-03 | Mockups are an optional batch, not a new mode | accepted | |
+| [ADR-033](decisions/ADR-033-populated-data-gate.md) | 2026-12-04 | The final UI gate needs a populated capture plus the Empty capture | accepted | |
+| [ADR-034](decisions/ADR-034-launch-mode.md) | 2026-12-08 | launch is Mode 10, with two target types and draft-only promotion | accepted | |
+| [ADR-035](decisions/ADR-035-launch-traction-and-directories.md) | 2026-12-08 | launch L2 checks live traction; L4 adds directory and community drafts | accepted | |

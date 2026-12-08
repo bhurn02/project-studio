@@ -1,7 +1,7 @@
 # project-studio Architecture
 
 **Product:** project-studio · an agent skill that runs product, UX, design and documentation practice on a project at any stage
-**Updated:** 2026-12-03 13:35:13 (mockup batch)
+**Updated:** 2026-12-08 18:21:51 (launch traction and directories)
 **Repo:** github.com/bhurn02/project-studio (public, MIT)
 
 ---
@@ -27,7 +27,7 @@
 ## 3. Code Structure
 
 ```text
-SKILL.md                 intake, nine modes by lifecycle stage, non-negotiable rules, companion fallbacks
+SKILL.md                 intake, ten modes by lifecycle stage, non-negotiable rules, companion fallbacks
 references/
   intake.md              repo inspection, mode evidence, question scripts, ledger format
   new-project.md         Mode 1 batches N1 to N5 and tooling
@@ -37,6 +37,7 @@ references/
   mockups.md             optional BM and RM batches: candidate looks on one screen, user pick, DIRECTION.md
   audit.md               Mode 6 audit: write boundary, A1 to A3, finding format, report template
   docs.md                Mode 7 docs: README vibes, Diataxis map, SOP layout, capture, fact-check, D1 to D4
+  launch.md              Mode 10 launch: two target types, L1 to L4, live traction check, directory drafts
   backend.md             Mode 8 backend: New and Untangle tracks, principles record, depth, shape by stack, S0 to S3
   scaffold-templates.md  CLAUDE.md, Cursor rule, docs/memory, ignore files (new-project N3, icm-setup I3 and I4)
   gate-and-wrap-up.md    rules scan, checkpoint, resume, final gate, wrap-up
@@ -48,14 +49,17 @@ scripts/
 docs/demo/page.html      rule-breaking fixture that CI must fail
 docs/demo/layers/        layer-breaking fixture that CI's layer check must fail
 docs/superpowers/specs/  design documents for new modes
-docs/memory/             this ICM memory
+docs/memory/             layered ICM memory: 00-index.md and 03-rules.md always loaded; 02-decisions.md is an index; detail in decisions/
 ```
 
 Flow: intake reads the repo and proposes a mode; each mode runs batches; every batch ends with `rules_scan.py`, a ledger update in the target project's `docs/memory/04-current-sprint.md`, and a commit; the final UI batch runs `viewport_audit.py` and the release gate; the final `backend` batch runs the release gate, `layer_check.py` and the contract suites.
 
 ## 4. Related Memory
 
-- Decisions: `docs/memory/02-decisions.md`
+Layered layout (source: `references/scaffold-templates.md`, checked by `scripts/icm_check.py`). `00-index.md` and `03-rules.md` load every session. The other indexes stay under 10 KB. Decision text is in `decisions/`.
+
+- Index: `docs/memory/00-index.md`
+- Decisions: `docs/memory/02-decisions.md` and `docs/memory/decisions/`
 - Rules: `docs/memory/03-rules.md`
-- Sprint: `docs/memory/04-current-sprint.md`
+- Sprint: `docs/memory/04-current-sprint.md` (detail in `docs/memory/log/`)
 - Backlog and roadmap: `docs/memory/05-backlog.md`

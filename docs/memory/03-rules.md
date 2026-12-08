@@ -1,6 +1,6 @@
 # project-studio Engineering Rules
 
-**Updated:** 2026-12-01 00:26:44 (initial memory scaffold)
+**Updated:** 2026-12-08 17:54:05 (project-studio icm-setup)
 **Apply before changing any file.** Review every session.
 
 ---
@@ -28,7 +28,7 @@
 ## 4. Documentation & Memory
 
 1. Timestamps use `YYYY-MM-DD HH:mm:ss` from the shell.
-2. Every decision with a real alternative goes into `02-decisions.md`.
+2. Every decision with a real alternative becomes `decisions/ADR-NNN-<slug>.md` plus one row in `02-decisions.md`. An accepted decision not built yet is `queued`, with a Target, and is listed under "Now" in `00-index.md`.
 
 ## 5. Knowledge Graph & Session Wrap-Up
 
