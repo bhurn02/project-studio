@@ -29,5 +29,5 @@
 ## Writing memory
 
 - **Layers:** index files stay short (00 and 03 under 6 KB, 01, 02, 04, 05 under 10 KB); a line that needs more than one line becomes a link to a detail file.
-- **Decisions:** new file `decisions/ADR-NNN-<slug>.md` plus one row in `02-decisions.md`. Statuses are in that index.
+- **Decisions:** new file `decisions/ADR-YYYYMMDD-<slug>.md` plus one row in `02-decisions.md`. Statuses are in that index.
 - **Wrap-up:** update Now, set ADR statuses that shipped, one line per finished task in the sprint with detail in `log/`, move a finished sprint to `archive/` when the sprint file would pass its cap, then `icm_check.py --strict` and the graph rebuild.

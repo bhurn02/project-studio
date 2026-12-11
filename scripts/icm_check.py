@@ -72,8 +72,8 @@ SIZE_CAPS = {"00-index.md": 6, "03-rules.md": 6}
 DEFAULT_CAP_KB = 10
 ALWAYS_LOADED = ["00-index.md", "03-rules.md"]
 DETAIL_DIRS = ["decisions", "architecture", "log", "archive"]
-STATUS = re.compile(r"^(proposed|accepted|queued|rejected|built [0-9a-f]{7,40}(, [0-9a-f]{7,40})*|superseded( by ADR-\d{3,})?)$")
-ADR_ROW = re.compile(r"^\|\s*\[(ADR-\d{3,})\]\(([^)]+)\)\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|\s*$")
+STATUS = re.compile(r"^(proposed|accepted|queued|rejected|built [0-9a-f]{7,40}(, [0-9a-f]{7,40})*|superseded( by ADR-\d{3,}[a-z]?(?:-[a-z0-9]+)*)?)$")
+ADR_ROW = re.compile(r"^\|\s*\[(ADR-\d{3,}[a-z]?(?:-[a-z0-9]+)*)\]\(([^)]+)\)\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|\s*$")
 MD_LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 GITIGNORE_LINES = ["graphify-out/", ".code-review-graph/"]

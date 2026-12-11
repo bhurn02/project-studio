@@ -61,7 +61,7 @@ Run U1 (silent extraction from the locked PRD, blueprint proposal with law-cited
 
 1. Invoke `Skill(skill: "writing-plans")` against `docs/<slug>/01-prd.md` and `docs/<slug>/03-user-journey.md`. Save to `docs/<slug>/02-delivery-plan.md`. Keep its phase and task structure; each phase should produce working, testable software.
 2. The first phases are fixed by this skill: Phase 0 is the scaffold and tooling (N3, N4); Phase 1 is the baseline UI (Mode 2), with one task per shell and route group taken from the journey's screen inventory and menu trees. Phase 1 lists no route the journey does not contain. Product phases follow.
-3. Turn the ADR candidates into ADR drafts (format in `scaffold-templates.md`, section `02-decisions.md`). Number from ADR-001 in priority order.
+3. Turn the ADR candidates into ADR drafts (format in `scaffold-templates.md`, section `02-decisions.md`). Id each one `ADR-YYYYMMDD-<slug>` from its approval date (never sequential numbers, which collide across branches).
 4. **Approval gate.** Show the phase list (Phase 1 route list called out) and the ADR titles with one-line decisions. The PRD and journey were confirmed earlier; mention them only if planning exposed a conflict with either. Ask the user to approve or change each. Polish the docs with their edits. Do not start N3 without an explicit approval.
 
 ## N3: ICM scaffold

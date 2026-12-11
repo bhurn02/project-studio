@@ -6,7 +6,7 @@
 
 ADR-006 is `superseded by ADR-031`: the total exclusion is no longer the rule. Every other row is `accepted` because the current tree already contains it. None are `queued`. Dates the sprint names come from `04-current-sprint.md`. A date the sprint never names is the source file's Updated day, 2026-12-04.
 
-**Status vocabulary:** `proposed` · `accepted` (in force, nothing pending) · `queued` (accepted, not built; Target names the batch or backlog id, and the row is listed in `00-index.md` "Now") · `built <commit>` · `superseded by ADR-NNN` · `rejected`.
+**Status vocabulary:** `proposed` · `accepted` (in force, nothing pending) · `queued` (accepted, not built; Target names the batch or backlog id, and the row is listed in `00-index.md` "Now") · `built <commit>` · `superseded by <ADR id>` · `rejected`.
 
 | ADR | Date | Title | Status | Target |
 |---|---|---|---|---|

@@ -28,7 +28,7 @@
 ## 4. Documentation & Memory
 
 1. Timestamps use `YYYY-MM-DD HH:mm:ss` from the shell.
-2. Every decision with a real alternative becomes `decisions/ADR-NNN-<slug>.md` plus one row in `02-decisions.md`. An accepted decision not built yet is `queued`, with a Target, and is listed under "Now" in `00-index.md`.
+2. Every decision with a real alternative becomes `decisions/ADR-YYYYMMDD-<slug>.md` plus one row in `02-decisions.md`. An accepted decision not built yet is `queued`, with a Target, and is listed under "Now" in `00-index.md`.
 
 ## 5. Knowledge Graph & Session Wrap-Up
 

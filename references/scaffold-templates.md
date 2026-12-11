@@ -57,7 +57,7 @@ Before completing any task or making a git commit, execute in order:
 1. Update core memory files in `docs/memory/`:
    - `00-index.md` "Now": active work, queued decisions, conventions.
    - `04-current-sprint.md`: one line per finished batch or task; detail goes to `log/YYYY-MM.md`; finished runs and sprints move to `archive/`.
-   - `02-decisions.md`: new decisions as `decisions/ADR-NNN-<slug>.md` plus one index row; set `built <commit>` on rows that shipped.
+   - `02-decisions.md`: new decisions as `decisions/ADR-YYYYMMDD-<slug>.md` plus one index row; set `built <commit>` on rows that shipped.
    - `01-architecture.md`: structural changes in the matching `architecture/*.md`, and the module map when a module is added.
    - Check: `python <project-studio-dir>/scripts/icm_check.py --strict` (memory rows must be ok).
 2. Run codebase graph updates at the project root:
@@ -102,7 +102,7 @@ alwaysApply: true
 - Session Wrap-Up Protocol: Before completing any task or making a git commit, execute the following steps in order:
   1. Update core memory files in `docs/memory/`:
      * Update `00-index.md` "Now"; one line per batch in `04-current-sprint.md` with detail in `log/`.
-     * New decisions as `decisions/ADR-NNN-<slug>.md` plus a row in `02-decisions.md`; set `built <commit>` when shipped.
+     * New decisions as `decisions/ADR-YYYYMMDD-<slug>.md` plus a row in `02-decisions.md`; set `built <commit>` when shipped.
      * Structural changes in the matching `architecture/*.md`, and the module map in `01-architecture.md`.
   2. Run codebase graph updates:
      * `code-review-graph build`
@@ -120,9 +120,9 @@ Index files hold one line per item and link to detail files. Only `00-index.md` 
 |---|---|---|
 | Always loaded | `00-index.md`, `03-rules.md` (both `@`-imported in `CLAUDE.md`) | 6 KB each |
 | Indexes, read at task start | `01-architecture.md`, `02-decisions.md`, `04-current-sprint.md`, `05-backlog.md` | 10 KB each |
-| Detail, on demand | `decisions/ADR-NNN-<slug>.md`, `architecture/<module>.md`, `log/YYYY-MM.md`, `archive/*.md` | none |
+| Detail, on demand | `decisions/ADR-YYYYMMDD-<slug>.md`, `architecture/<module>.md`, `log/YYYY-MM.md`, `archive/*.md` | none |
 
-Rules: an index entry is one line; when it needs more, write the detail file and link it. Decision status is one of `proposed` · `accepted` (in force, nothing pending) · `queued` (accepted, not built; needs a Target, and appears under "Now" in `00-index.md`) · `built <commit>` · `superseded by ADR-NNN` · `rejected`. A scaffold starts with empty `decisions/`, `architecture/`, `log/` and `archive/` folders only when they get a first file.
+Rules: an index entry is one line; when it needs more, write the detail file and link it. Decision status is one of `proposed` · `accepted` (in force, nothing pending) · `queued` (accepted, not built; needs a Target, and appears under "Now" in `00-index.md`) · `built <commit>` · `superseded by <ADR id>` · `rejected`. ADR ids are date-based: `ADR-YYYYMMDD-<slug>` from the approval date, so parallel branches never claim the same number; a same-day, same-slug clash adds `a`, `b` after the date. Older `ADR-NNN` ids stay as they are. A scaffold starts with empty `decisions/`, `architecture/`, `log/` and `archive/` folders only when they get a first file.
 
 ---
 
@@ -149,7 +149,7 @@ Rules: an index entry is one line; when it needs more, write the detail file and
 ## Now
 
 - **Active:** <current task or batch, one line>
-- **Queued decisions:** <ADR-NNN title → target, one line each, or "none">
+- **Queued decisions:** <ADR id title → target, one line each, or "none">
 - **Open items:** <count> in `04-current-sprint.md`
 
 ## Conventions
@@ -160,7 +160,7 @@ Rules: an index entry is one line; when it needs more, write the detail file and
 ## Writing memory
 
 - **Layers:** index files stay short (00 and 03 under 6 KB, 01, 02, 04, 05 under 10 KB); a line that needs more than one line becomes a link to a detail file.
-- **Decisions:** new file `decisions/ADR-NNN-<slug>.md` plus one row in `02-decisions.md`, statuses as in the layout table.
+- **Decisions:** new file `decisions/ADR-YYYYMMDD-<slug>.md` plus one row in `02-decisions.md`, statuses as in the layout table.
 - **Wrap-up:** update Now, set ADR statuses that shipped, one line per batch in the ledger with detail in `log/`, move finished runs and sprints to `archive/`, then `icm_check.py --strict` and the graph rebuild.
 ```
 
@@ -229,17 +229,17 @@ Rules: an index entry is one line; when it needs more, write the detail file and
 **Read when:** before changing behavior, structure or a rule; before starting a batch (search the Status column for `queued`).
 **Detail:** one file per decision in `decisions/`. Open only the rows the task touches.
 
-**Status vocabulary:** `proposed` · `accepted` (in force, nothing pending) · `queued` (accepted, not built; Target names the batch or backlog id, and the row is listed in `00-index.md` "Now") · `built <commit>` · `superseded by ADR-NNN` · `rejected`.
+**Status vocabulary:** `proposed` · `accepted` (in force, nothing pending) · `queued` (accepted, not built; Target names the batch or backlog id, and the row is listed in `00-index.md` "Now") · `built <commit>` · `superseded by <ADR id>` · `rejected`.
 
 | ADR | Date | Title | Status | Target |
 |---|---|---|---|---|
-| [ADR-001](decisions/ADR-001-<slug>.md) | <ts date> | <title> | accepted | |
+| [ADR-YYYYMMDD-<slug>](decisions/ADR-YYYYMMDD-<slug>.md) | <ts date> | <title> | accepted | |
 ```
 
-## docs/memory/decisions/ADR-NNN-slug.md
+## docs/memory/decisions/ADR-YYYYMMDD-slug.md
 
 ```markdown
-# ADR-001: <Decision title>
+# ADR-YYYYMMDD-<slug>: <Decision title>
 
 **Date:** <ts> · **Status:** accepted · **Target:** <batch or backlog id, for queued only>
 
@@ -283,7 +283,7 @@ Rules: an index entry is one line; when it needs more, write the detail file and
 ## 4. Documentation & Memory
 
 1. Timestamps use `YYYY-MM-DD HH:mm:ss`.
-2. Every decision with a real alternative becomes `decisions/ADR-NNN-<slug>.md` plus one row in `02-decisions.md`; an accepted decision not built yet is `queued` with a Target and is listed under "Now" in `00-index.md`.
+2. Every decision with a real alternative becomes `decisions/ADR-YYYYMMDD-<slug>.md` plus one row in `02-decisions.md`; an accepted decision not built yet is `queued` with a Target and is listed under "Now" in `00-index.md`.
 
 ## 5. Knowledge Graph & Session Wrap-Up
 
@@ -315,7 +315,7 @@ Rules: an index entry is one line; when it needs more, write the detail file and
 
 - [x] PRD drafted and approved (<ts>)
 - [x] User journey confirmed (<ts>)
-- [x] Delivery plan and ADR-001 to ADR-<n> approved (<ts>)
+- [x] Delivery plan and ADRs approved (<ts>)
 - [ ] ICM scaffold committed
 - [ ] graphify and code-review-graph initialized
 
