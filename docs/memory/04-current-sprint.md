@@ -1,6 +1,6 @@
 # project-studio current sprint
 
-**Updated:** 2026-12-08 18:21:51 (launch traction and directories)
+**Updated:** 2026-12-27 21:22:19 (component rules for UI modes)
 **Branch:** main · **Latest release tag:** v1.0.1 (README changes after it are on main only)
 
 ## Done so far
@@ -33,6 +33,8 @@
 - 2026-12-08 18:01:00: Mode 10 `launch` (ADR-034). `references/launch.md` with L1 to L4 for an open-source Git project or a web app. Wired into `SKILL.md` (description 855/1023), `intake.md`, `gate-and-wrap-up.md`, and `README.md`. No real run yet. Posts and the GitHub Release stay drafts until approved.
 
 - 2026-12-08 18:21:51: Mode 10 L2 now fetches stars, forks, downloads, and external use, and removes a popularity claim those counts do not support (ADR-035). L4 chain is `launch`, `directory-submissions`, `community-marketing`, `social`, `copy-editing`, `stop-slop`. Directory rows and posts stay drafts. Description unchanged. No real run yet.
+
+- 2026-12-27 21:22:19: component rules for `baseline-ui` and `redesign`, with an `audit` check (ADR-20261227, `references/ui-chains.md`). `refine` only logs violations. No real run yet.
 
 ## Next steps (in order)
 

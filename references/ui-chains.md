@@ -14,6 +14,24 @@ Invoke every listed skill with the `Skill` tool, one call per skill, in table or
 - **Figures** (currency, counts, IDs, dates) use `tabular-nums`.
 - **Motion:** compositor-only properties (`transform`, `opacity`), a settled state for `prefers-reduced-motion`, and no scroll-jacking.
 
+## Component rules (Modes 2 and 3)
+
+Apply when creating or rebuilding components. The backend's SOLID principles, reduced to what helps on screens.
+
+1. **One job.** A component loads data or displays it, not both. Split it when its parts change for different reasons, not because of its line count.
+2. **No database access.** Pages, components and Server Actions call the project's use cases or existing data layer, never a database client. Hiding a button is not a permission check.
+3. **Pass only what is needed.** A display component receives the fields it shows, not a whole record.
+4. **Reuse before creating.** Check the existing components first. Share one money format, status badge and table style. Keep look-alikes separate when they change for different reasons.
+5. **Compose before adding options.** When a shared component needs another on/off prop, consider passing the content in instead.
+
+Keep it simple: no wrapper, hook or shared component for a single use unless it makes the code clearer.
+
+By mode:
+
+- `baseline-ui`: applies to every component built in B0 and B1.
+- `redesign`: applies to components R1 rebuilds. In look only, restyle components without splitting or merging them.
+- `refine`: does not apply. Log violations under "Open items".
+
 ## impeccable init check (Modes 2, 3, 4)
 
 Intake recorded whether `PRODUCT.md` carries `<!-- impeccable:product-schema`. When the chain reaches impeccable and it is not initialized:
@@ -58,7 +76,7 @@ When intake turned mockups on, run `mockups.md` after B0 (or first, when B0 is s
 | # | Call | What to get from it |
 |---|---|---|
 | 1 | `Skill(skill: "frontend-design")` | A named visual direction for this product and track: type pairing (self-hosted), palette (no purple/blue AI gradients), spacing scale, surface treatment, one signature detail. Write it to the ledger before coding. **After BM:** do not design a new direction; load `DIRECTION.md` and use `frontend-design` only to extend it to surfaces the mockup did not show. Changing its tokens, type or palette needs the user's yes. |
-| 2 | (build) | Implement tokens in CSS variables, then the shells and routes in scope with the direction applied. After BM, every route in scope uses only the `DIRECTION.md` tokens and fonts. |
+| 2 | (build) | Implement tokens in CSS variables, then the shells and routes in scope with the direction applied. After BM, every route in scope uses only the `DIRECTION.md` tokens and fonts. Follow "Component rules" above. |
 | 3 | `Skill(skill: "baseline-ui")` | Spacing on the scale, one H1 per page, hierarchy, 44 px minimum targets, no orphan styles. |
 | 4 | `Skill(skill: "webapp-testing")` | Smoke check (above). |
 
@@ -109,7 +127,7 @@ When intake turned mockups on, run `mockups.md`. RM opens with row 0 below (Reco
 |---|---|---|
 | 0 | Recompose (no skill) | **With a confirmed user journey:** list the journey's target layout per route (shell, section order, containers, the five states) and skip to row 1. **Without one:** for each route, write a structure table (current order of sections and containers, target order, what is merged, moved, demoted or dropped, and why, tied to the PRD or the users' main job) plus a low-fidelity ASCII wireframe of the target. Name what the old structure gets wrong. **Approval gate:** the user approves the target structure before any code. If the user says the structure is fine, stop and switch the ledger to the look-only variant. |
 | 1 | `Skill(skill: "frontend-design")` | A replacement world, not a variation of the old one. Name what is being discarded and why. The direction is designed for the approved target structure, not the old page. **After RM:** the world is the picked `DIRECTION.md`; extend it to surfaces the mockup did not show, and change its tokens, type or palette only with the user's yes. |
-| 2 | (build) | Build the approved structure and the new world together, route by route: reorder and regroup sections, replace containers and the component styling, and build every state the target defines. Keep behavior, API calls and data flow intact. |
+| 2 | (build) | Build the approved structure and the new world together, route by route: reorder and regroup sections, replace containers and the component styling, and build every state the target defines. Keep behavior, API calls and data flow intact. Follow "Component rules" above. |
 | 3 | `Skill(skill: "baseline-ui")` | |
 | 4 | `Skill(skill: "webapp-testing")` | Smoke check, plus "after" screenshots at the desktop viewport. |
 | 5 | Structure check (no skill) | Put before and after desktop screenshots side by side and compare them against the row 0 structure table. R1 is not done while any route still has its old section order and container stack, unless row 0 recorded that the route keeps it and why. Write the result in the ledger row. |

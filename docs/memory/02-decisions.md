@@ -1,6 +1,6 @@
 # project-studio Decisions (index)
 
-**Updated:** 2026-12-08 18:21:51 (launch traction and directories)
+**Updated:** 2026-12-27 21:22:19 (component rules for UI modes)
 **Read when:** before changing behavior, structure or a rule; before starting a batch (search the Status column for `queued`).
 **Detail:** one file per decision in `decisions/`. Open only the rows the task touches.
 
@@ -45,3 +45,4 @@ ADR-006 is `superseded by ADR-031`: the total exclusion is no longer the rule. E
 | [ADR-033](decisions/ADR-033-populated-data-gate.md) | 2026-12-04 | The final UI gate needs a populated capture plus the Empty capture | accepted | |
 | [ADR-034](decisions/ADR-034-launch-mode.md) | 2026-12-08 | launch is Mode 10, with two target types and draft-only promotion | accepted | |
 | [ADR-035](decisions/ADR-035-launch-traction-and-directories.md) | 2026-12-08 | launch L2 checks live traction; L4 adds directory and community drafts | accepted | |
+| [ADR-20261227](decisions/ADR-20261227-component-rules.md) | 2026-12-27 | UI modes follow five component rules, not full SOLID | accepted | |

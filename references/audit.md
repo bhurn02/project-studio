@@ -36,6 +36,7 @@ Run the brownfield extraction in `ux-flow.md` section 8, step 1, and report its 
 - `python <project-studio-dir>/scripts/rules_scan.py <paths>` on the UI source folders in scope (pass folders or files; the scan skips `node_modules/`, `.next/` and graph outputs). Each hit is a finding.
 - Typography and tokens: hard-coded colors, font sizes and spacing that bypass the token file or `DESIGN.md`; more than one H1 per page; figures without `tabular-nums`.
 - Copy: marketing strings inlined in components instead of copy modules; invented prices, limits, metrics, logos or testimonials (Truth in claims, `ui-chains.md`).
+- Components that break the component rules in `ui-chains.md`: mixed loading and display, whole records passed for a few fields, or duplicated shared pieces.
 - `impeccable` (if found): `Skill(skill: "impeccable", args: "audit <target>")`, findings only.
 - `web-design-guidelines` (if found): run it against the files in scope and record its findings.
 
